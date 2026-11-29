@@ -12,5 +12,12 @@ export const ServerMediaValidation = {
 	rating: MediaRatingSchemaBase.nullable(),
 	note: MediaNoteSchemaBase.nullable().transform((val) => (val === "" ? null : val)),
 
-	sort: z.enum(Prisma.MediaScalarFieldEnum),
+	sort: z.enum([
+		"name",
+		"type",
+		"status",
+		"rating",
+		"createdAt",
+		"updatedAt",
+	] satisfies Prisma.MediaScalarFieldEnum[]),
 };

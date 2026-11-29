@@ -8,5 +8,5 @@ export const ServerCollectionValidation = {
 	description: CollectionDescriptionSchemaBase.nullable().transform((val) => (val === "" ? null : val)),
 	favorite: CollectionFavoriteSchemaBase,
 
-	sort: z.enum(Prisma.CollectionScalarFieldEnum),
+	sort: z.enum(["name", "favorite", "createdAt", "updatedAt"] satisfies Prisma.CollectionScalarFieldEnum[]),
 };

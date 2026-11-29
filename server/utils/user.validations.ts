@@ -7,5 +7,5 @@ export const ServerUserValidation = {
 	password: UserPasswordSchemaBase,
 	adminSetupToken: UserAdminSetupTokenSchemaBase,
 
-	sort: z.enum(Prisma.UserScalarFieldEnum),
+	sort: z.enum([] satisfies Prisma.UserScalarFieldEnum[]),
 };

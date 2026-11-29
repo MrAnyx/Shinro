@@ -245,6 +245,7 @@ Use only the disposable staging database/accounts.
 - [ ] Call admin-only cache clear as USER and ADMIN. Expected: USER is forbidden; ADMIN succeeds.
 - [ ] Sign out as USER and sign in as ADMIN without a full page reload (and vice versa). Expected: role-guarded UI (e.g., the Settings > Administration tab) appears or disappears immediately to match the current user's role.
 - [ ] Submit malformed IDs, oversized strings, unsupported enum values, unexpected fields, and malformed payloads directly to tRPC. Expected: server validation rejects all invalid input safely.
+- [ ] Call `media.getAll`, `movie.getAll`, and `collection.getAll` directly with `orderBy` sorting on a non-whitelisted field (`ownerId`, `id`, `externalId`, `note`, `imagePath`, `media.ownerId`, `media.note`, `description`). Expected: `BAD_REQUEST` and no data returned. Sorting on whitelisted fields (media: `name`, `type`, `status`, `rating`, `createdAt`, `updatedAt`; movie: `id`, `overview`, and the media fields prefixed with `media.`; collection: `name`, `favorite`, `createdAt`, `updatedAt`) succeeds, and the movie list, dashboard, and collection select menu still load in the expected order.
 - [ ] Inspect production API errors. Expected: no stack traces, filesystem paths, database details, environment values, passwords, or third-party secrets are returned.
 - [ ] Verify duplicate constraints and delete/cascade behavior. Expected: no orphaned, duplicated, or cross-owned records.
 
