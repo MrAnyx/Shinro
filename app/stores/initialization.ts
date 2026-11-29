@@ -15,11 +15,16 @@ export const useInitializationStore = defineStore("initialization", {
 			try {
 				this.isLoading = true;
 
-				const { enableMovies } = useClientConfig();
+				const { enableMovies, enableSeries } = useClientConfig();
 				const collectionStore = useCollectionStore();
 				const movieStore = useMovieStore();
+				const serieStore = useSerieStore();
 
-				await Promise.all([collectionStore.initialize(), enableMovies ? movieStore.initialize() : undefined]);
+				await Promise.all([
+					collectionStore.initialize(),
+					enableMovies ? movieStore.initialize() : undefined,
+					enableSeries ? serieStore.initialize() : undefined,
+				]);
 
 				this.isReady = true;
 			} finally {

@@ -44,6 +44,7 @@ export const serverEnvSchema = z
 		};
 
 		requireWhenEnabled("NUXT_PUBLIC_ENABLE_MOVIES", ["TMDB_TOKEN", "TMDB_LANGUAGE", "TMDB_INCLUDE_NSFW"]);
+		requireWhenEnabled("NUXT_PUBLIC_ENABLE_SERIES", ["TMDB_TOKEN", "TMDB_LANGUAGE", "TMDB_INCLUDE_NSFW"]);
 		requireWhenEnabled("NUXT_PUBLIC_ENABLE_MUSICS", ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET"]);
 	});
 

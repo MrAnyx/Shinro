@@ -8,6 +8,8 @@
 const props = defineProps<{
 	startDate?: Date | string;
 	endDate?: Date | string;
+	// Still running with no known end date (e.g. a series in production)
+	ongoing?: boolean;
 }>();
 
 type BadgeState = "unknown" | "upcoming" | "ongoing" | "released";
@@ -28,7 +30,7 @@ const badge = computed(() => {
 		state = "unknown";
 	} else if (now < new Date(props.startDate)) {
 		state = "upcoming";
-	} else if (props.endDate && now <= new Date(props.endDate)) {
+	} else if (props.ongoing || (props.endDate && now <= new Date(props.endDate))) {
 		state = "ongoing";
 	} else {
 		state = "released";

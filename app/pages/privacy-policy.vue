@@ -31,7 +31,7 @@
 			/>
 			<UPageCard
 				title="Public API"
-				description="Movie searches and details may be requested from TMDB; instance hosting and logs depend on the operator."
+				description="Movie and series searches and details may be requested from TMDB; instance hosting and logs depend on the operator."
 				icon="i-lucide-globe"
 				variant="subtle"
 				spotlight
@@ -124,8 +124,8 @@
 					providers (hosting, database, and cache services) may process information to run the service.
 				</p>
 				<p class="text-default leading-7">
-					When you search for or view movie information, the server may request search terms, catalogue
-					identifiers, or metadata from
+					When you search for or view movie or series information, the server may request search terms,
+					catalogue identifiers, or metadata from
 					<a
 						href="https://www.themoviedb.org/privacy-policy"
 						target="_blank"
