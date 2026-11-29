@@ -1,2 +1,1 @@
-pnpm lint
-pnpm fmt
+pnpm exec lint-staged

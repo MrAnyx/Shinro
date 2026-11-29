@@ -31,7 +31,7 @@ pnpm db:generate     # regenerate Prisma client into lib/prisma/ after schema ch
 pnpm db:migrate      # prisma migrate dev (create/apply a development migration)
 ```
 
-- CI (`.github/workflows/ci.yaml`) runs `db:generate`, `lint`, `fmt`, then `typecheck`. The husky pre-commit hook runs `pnpm lint` and `pnpm fmt`.
+- CI (`.github/workflows/ci.yaml`) runs `db:generate`, `lint`, `fmt`, then `typecheck`. The husky pre-commit hook runs `lint-staged` (oxlint, then oxfmt in write mode, on staged files only; config in `package.json`), and the pre-push hook runs `pnpm typecheck`.
 - There is no automated test suite and no single-test command. Validate changes with lint, fmt, and typecheck (narrowest first, then broaden) and the manual checks in `RELEASE_CHECKLIST.md`.
 - For schema changes, run `pnpm db:migrate` and `pnpm db:generate`, review the generated migration, and test it against a disposable database before release validation.
 

@@ -41,6 +41,9 @@ Run from the repository root on the exact release candidate. Save command output
 - [ ] Run `pnpm lint`. Expected: no lint errors.
 - [ ] Run `pnpm fmt`. Expected: formatting check passes.
 - [ ] Run `pnpm typecheck`. Expected: no TypeScript/Nuxt type errors.
+- [ ] Confirm `git config core.hooksPath` is `.husky/_` (run `pnpm exec husky` once if not). Stage a `.ts` or `.vue` file with a lint error and try to commit. Expected: the pre-commit hook runs `lint-staged`, oxlint checks only the staged files, and the commit is aborted.
+- [ ] Stage a badly formatted file (and partially stage another file so it also has unstaged changes), then commit. Expected: only the staged content is formatted, the fix is included in the commit, unstaged changes are kept, and files that were not staged are left unchanged. Commits that contain only non-code files (for example `Dockerfile`) or deletions succeed.
+- [ ] Push a branch with a type error. Expected: the pre-push hook runs `pnpm typecheck` and aborts the push; after fixing the error the push succeeds.
 - [ ] Run `pnpm build`. Expected: production build completes successfully.
 - [ ] Review schema/migration changes. Expected: every migration is understood, reviewed, and tested on a disposable database; no unexplained destructive operation exists.
 - [ ] Apply pending migrations to a disposable database using the release/deployment procedure. Expected: migrations complete and the application starts against the migrated schema.
