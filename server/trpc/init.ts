@@ -5,7 +5,7 @@ import { createContext } from "#server/trpc/context";
 type Context = Awaited<ReturnType<typeof createContext>>;
 
 const trpc = initTRPC.context<Context>().create({
-	isDev: serverEnv.NODE_ENV !== "production",
+	isDev: import.meta.dev,
 	transformer,
 	errorFormatter({ shape, error }) {
 		const originalError = error.cause;
@@ -13,7 +13,7 @@ const trpc = initTRPC.context<Context>().create({
 
 		// Override message for INTERNAL_SERVER_ERROR on production
 		const message =
-			error.code === "INTERNAL_SERVER_ERROR" && serverEnv.NODE_ENV === "production"
+			error.code === "INTERNAL_SERVER_ERROR" && !import.meta.dev
 				? "Something went wrong, please try again later"
 				: error.message;
 
@@ -24,7 +24,7 @@ const trpc = initTRPC.context<Context>().create({
 				...shape.data,
 				timestamp,
 				// Conditionally include errorContext in development
-				...(serverEnv.NODE_ENV !== "production" &&
+				...(import.meta.dev &&
 					originalError instanceof Error && {
 						message: originalError.message,
 					}),
@@ -123,14 +123,16 @@ export const rateLimitMiddleware = <TInput = unknown>({ name, limit, windowSecon
 		return next();
 	});
 
-type FeatureOf<T> = T extends `NUXT_PUBLIC_ENABLE_${infer F}` ? Lowercase<F> : never;
-type Feature = FeatureOf<keyof typeof serverEnv>;
+type PublicConfig = ReturnType<typeof useRuntimeConfig>["public"];
+// Drop the config's index signature so only declared `enable*` keys remain
+type FeatureOf<T> = T extends `enable${infer F}` ? Lowercase<F> : never;
+type Feature = FeatureOf<keyof { [K in keyof PublicConfig as string extends K ? never : K]: unknown }>;
 
 export const featureMiddleware = (feature: Feature) =>
 	trpc.middleware(({ next }) => {
-		const flag = `NUXT_PUBLIC_ENABLE_${feature.toUpperCase()}` as `NUXT_PUBLIC_ENABLE_${Uppercase<Feature>}`;
+		const flag = `enable${feature.charAt(0).toUpperCase()}${feature.slice(1)}` as `enable${Capitalize<Feature>}`;
 
-		if (!serverEnv[flag]) {
+		if (!useRuntimeConfig().public[flag]) {
 			throw new TRPCError({
 				code: "FORBIDDEN",
 				message: `The ${feature} feature is disabled on this instance`,

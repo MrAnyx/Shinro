@@ -15,7 +15,7 @@ export const useInitializationStore = defineStore("initialization", {
 			try {
 				this.isLoading = true;
 
-				const { enableMovies, enableSeries } = useClientConfig();
+				const { enableMovies, enableSeries } = useRuntimeConfig().public;
 				const collectionStore = useCollectionStore();
 				const movieStore = useMovieStore();
 				const serieStore = useSerieStore();

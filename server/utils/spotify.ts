@@ -40,9 +40,8 @@ const getSpotifyToken = async (): Promise<string> => {
 		const token = await useCache<TokenCache>(
 			SPOTIFY_TOKEN_CACHE_KEY,
 			async () => {
-				const credentials = Buffer.from(
-					`${serverEnv.SPOTIFY_CLIENT_ID}:${serverEnv.SPOTIFY_CLIENT_SECRET}`,
-				).toString("base64");
+				const { clientId, clientSecret } = useRuntimeConfig().spotify;
+				const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
 				const response = await ofetch(SPOTIFY_TOKEN_URL, {
 					method: "POST",

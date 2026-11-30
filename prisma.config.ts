@@ -1,14 +1,14 @@
 import { defineConfig } from "prisma/config";
 import "dotenv/config";
 
-import { serverEnv } from "./server/utils/serverEnv";
+// Read directly because the Prisma CLI runs outside Nuxt; `prisma generate` (CI) needs no URL.
+// oxlint-disable-next-line node/no-process-env
+const databaseUrl = process.env.NUXT_DATABASE_URL;
 
 export default defineConfig({
 	schema: "./server/prisma/schema.prisma",
 	migrations: {
 		path: "./server/prisma/migrations",
 	},
-	datasource: {
-		url: serverEnv.DATABASE_URL,
-	},
+	datasource: databaseUrl ? { url: databaseUrl } : {},
 });

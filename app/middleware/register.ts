@@ -1,5 +1,5 @@
 export default defineNuxtRouteMiddleware(() => {
-	const config = useClientConfig();
+	const config = useRuntimeConfig().public;
 
 	if (!config.allowRegistration) {
 		return abortNavigation({

@@ -9,14 +9,16 @@ type FetchOptions<T> = Parameters<typeof ofetch>[1] & {
 };
 
 const _tmdb = async () => {
+	const { token, language, includeNsfw } = useRuntimeConfig().tmdb;
+
 	return ofetch.create({
 		baseURL: TMDB_API_BASE_URL,
 		headers: {
-			Authorization: `Bearer ${serverEnv.TMDB_TOKEN}`,
+			Authorization: `Bearer ${token}`,
 		},
 		query: {
-			language: serverEnv.TMDB_LANGUAGE,
-			include_adult: serverEnv.TMDB_INCLUDE_NSFW,
+			language,
+			include_adult: includeNsfw,
 		},
 	});
 };

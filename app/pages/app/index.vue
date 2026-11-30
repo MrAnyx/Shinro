@@ -197,7 +197,7 @@ const userStore = useUserStore();
 const collectionStore = useCollectionStore();
 const movieStore = useMovieStore();
 const serieStore = useSerieStore();
-const config = useClientConfig();
+const config = useRuntimeConfig().public;
 const trpc = useTrpc();
 
 const recentMedias = computed(() => recentData.value?.results.slice(0, 5) ?? []);

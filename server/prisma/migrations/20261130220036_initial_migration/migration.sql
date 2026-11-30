@@ -5,7 +5,7 @@ CREATE TYPE "SourceType" AS ENUM ('INTERNAL', 'EXTERNAL');
 CREATE TYPE "Role" AS ENUM ('ADMIN', 'USER');
 
 -- CreateEnum
-CREATE TYPE "MediaType" AS ENUM ('MOVIE', 'SERIE', 'SEASON', 'EPISODE', 'BOOK', 'MUSIC', 'GAME');
+CREATE TYPE "MediaType" AS ENUM ('MOVIE', 'SERIE', 'BOOK', 'MUSIC', 'GAME');
 
 -- CreateEnum
 CREATE TYPE "MediaStatus" AS ENUM ('PLANNED', 'IN_PROGRESS', 'DROPPED', 'PAUSED', 'COMPLETED');
@@ -94,26 +94,6 @@ CREATE TABLE "Serie" (
     CONSTRAINT "Serie_pkey" PRIMARY KEY ("id")
 );
 
--- CreateTable
-CREATE TABLE "Season" (
-    "id" UUID NOT NULL,
-    "number" INTEGER NOT NULL,
-    "overview" TEXT,
-    "serieId" UUID NOT NULL,
-
-    CONSTRAINT "Season_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Episode" (
-    "id" UUID NOT NULL,
-    "number" INTEGER NOT NULL,
-    "overview" TEXT,
-    "seasonId" UUID NOT NULL,
-
-    CONSTRAINT "Episode_pkey" PRIMARY KEY ("id")
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
 
@@ -127,13 +107,7 @@ CREATE INDEX "Session_userId_idx" ON "Session"("userId");
 CREATE INDEX "Session_expiresAt_idx" ON "Session"("expiresAt");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Media_externalId_ownerId_key" ON "Media"("externalId", "ownerId") WHERE ("externalId" IS NOT NULL);
-
--- CreateIndex
-CREATE UNIQUE INDEX "Season_serieId_number_key" ON "Season"("serieId", "number");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Episode_seasonId_number_key" ON "Episode"("seasonId", "number");
+CREATE UNIQUE INDEX "Media_ownerId_type_externalId_key" ON "Media"("ownerId", "type", "externalId") WHERE ("externalId" IS NOT NULL);
 
 -- AddForeignKey
 ALTER TABLE "Session" ADD CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -155,15 +129,3 @@ ALTER TABLE "Movie" ADD CONSTRAINT "Movie_id_fkey" FOREIGN KEY ("id") REFERENCES
 
 -- AddForeignKey
 ALTER TABLE "Serie" ADD CONSTRAINT "Serie_id_fkey" FOREIGN KEY ("id") REFERENCES "Media"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Season" ADD CONSTRAINT "Season_id_fkey" FOREIGN KEY ("id") REFERENCES "Media"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Season" ADD CONSTRAINT "Season_serieId_fkey" FOREIGN KEY ("serieId") REFERENCES "Serie"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Episode" ADD CONSTRAINT "Episode_id_fkey" FOREIGN KEY ("id") REFERENCES "Media"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Episode" ADD CONSTRAINT "Episode_seasonId_fkey" FOREIGN KEY ("seasonId") REFERENCES "Season"("id") ON DELETE CASCADE ON UPDATE CASCADE;

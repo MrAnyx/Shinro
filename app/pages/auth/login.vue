@@ -34,7 +34,7 @@ definePageMeta({
 
 const userStore = useUserStore();
 const toast = useStatusToast();
-const config = useClientConfig();
+const config = useRuntimeConfig().public;
 
 const isLoading = ref(false);
 

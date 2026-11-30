@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
 
+import { z } from "zod";
+
 export default defineNuxtConfig({
 	nitro: {
 		experimental: {
@@ -19,13 +21,27 @@ export default defineNuxtConfig({
 		},
 	},
 	runtimeConfig: {
+		databaseUrl: z.string(),
+		redisUrl: z.string(),
+		// When unset, the Secure flag follows the request protocol (incl. X-Forwarded-Proto).
+		cookieSecure: z.boolean().optional(),
+		sessionLifetimeDays: z.number().int().default(10),
+		tmdb: z.object({
+			token: z.string().optional(),
+			language: z.string().optional(),
+			includeNsfw: z.boolean().optional(),
+		}),
+		spotify: z.object({
+			clientId: z.string().optional(),
+			clientSecret: z.string().optional(),
+		}),
 		public: {
-			allowRegistration: undefined,
-			enableMovies: undefined,
-			enableSeries: undefined,
-			enableMusics: undefined,
-			enableBooks: undefined,
-			enableGames: undefined,
+			allowRegistration: z.boolean(),
+			enableMovies: z.boolean(),
+			enableSeries: z.boolean(),
+			enableMusics: z.boolean(),
+			enableBooks: z.boolean(),
+			enableGames: z.boolean(),
 		},
 	},
 	icon: {

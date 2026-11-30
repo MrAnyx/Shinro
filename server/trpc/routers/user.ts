@@ -19,7 +19,7 @@ export default router({
 		.use(rateLimitMiddleware({ name: "register", ...AUTH_RATE_LIMITS.register }))
 		.output(UserSchema)
 		.mutation(async ({ input, ctx }) => {
-			if (!serverEnv.NUXT_PUBLIC_ALLOW_REGISTRATION) {
+			if (!useRuntimeConfig().public.allowRegistration) {
 				throw new TRPCError({
 					code: "FORBIDDEN",
 					message: "Registration is disabled on this instance",

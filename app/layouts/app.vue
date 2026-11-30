@@ -79,7 +79,7 @@ const movieStore = useMovieStore();
 const serieStore = useSerieStore();
 const userStore = useUserStore();
 const mediaStore = useMediaStore();
-const config = useClientConfig();
+const config = useRuntimeConfig().public;
 
 onMounted(async () => {
 	await initializationStore.initialize();

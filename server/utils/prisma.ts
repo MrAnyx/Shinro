@@ -39,7 +39,7 @@ export function isPrismaError(error: unknown, code: PrismaErrorCode): error is P
 
 const prismaClientSingleton = () => {
 	const pool = new PrismaPg({
-		connectionString: serverEnv.DATABASE_URL,
+		connectionString: useRuntimeConfig().databaseUrl,
 	});
 	return new PrismaClient({
 		adapter: pool,
@@ -59,6 +59,6 @@ const globalForPrisma = globalThis as unknown as {
 
 export const prisma = globalForPrisma.prisma ?? prismaClientSingleton();
 
-if (serverEnv.NODE_ENV !== "production") {
+if (import.meta.dev) {
 	globalForPrisma.prisma = prisma;
 }
