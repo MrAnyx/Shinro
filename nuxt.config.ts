@@ -68,17 +68,8 @@ export default defineNuxtConfig({
 			},
 		},
 	},
+	// Server logging is configured in evlog.config.ts
 	modules: ["@nuxt/ui", "@pinia/nuxt", "@nuxt/image", "evlog/nuxt"],
-	evlog: {
-		redact: true,
-		enabled: true,
-		console: true,
-		pretty: true,
-		exclude: ["/_ipx/**", "/api/**"],
-		env: {
-			service: "shinro-server",
-		},
-	},
 	ssr: false,
 	typescript: {
 		strict: true,
