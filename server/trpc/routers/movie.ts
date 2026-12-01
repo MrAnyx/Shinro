@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { ImageType, MediaType, Prisma, SourceType } from "#prisma/client";
@@ -93,9 +92,11 @@ export default router({
 			} catch (error) {
 				// The (ownerId, type, externalId) unique index rejects duplicates, including concurrent adds
 				if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "CONFLICT",
 						message: ERROR_MESSAGES.CONFLICT,
+						why: `TMDb movie ${input.externalMovieId} is already in the user's library`,
+						fix: "Open the existing movie instead of adding it again",
 					});
 				}
 				throw error;
@@ -162,9 +163,11 @@ export default router({
 				});
 			} catch (error) {
 				if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "NOT_FOUND",
 						message: ERROR_MESSAGES.NOT_FOUND,
+						why: `No movie ${input.id} is owned by the user`,
+						fix: "Refresh the page, the movie may have been deleted",
 					});
 				}
 				throw error;
@@ -193,9 +196,11 @@ export default router({
 			});
 
 			if (count === 0) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: `No movie ${input.id} is owned by the user`,
+					fix: "Refresh the movie list, it may already be deleted",
 				});
 			}
 		}),
@@ -311,9 +316,11 @@ export default router({
 					},
 				};
 			} else {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "BAD_REQUEST",
 					message: ERROR_MESSAGES.BAD_REQUEST,
+					why: "Unsupported movie lookup type",
+					fix: 'Use the "id" or "externalMovieId" lookup type',
 				});
 			}
 
@@ -325,9 +332,11 @@ export default router({
 			});
 
 			if (!movie) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: "No movie matching the lookup is owned by the user",
+					fix: "Add the movie to the library first",
 				});
 			}
 
@@ -359,9 +368,11 @@ export default router({
 			});
 
 			if (!movie) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: `No movie ${input.id} is owned by the user`,
+					fix: "Check the movie link or open it from the movie list",
 				});
 			}
 

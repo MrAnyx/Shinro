@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { Prisma } from "#prisma/client";
@@ -60,9 +59,11 @@ export default router({
 				});
 			} catch (error) {
 				if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "NOT_FOUND",
 						message: ERROR_MESSAGES.NOT_FOUND,
+						why: `No collection ${input.id} is owned by the user`,
+						fix: "Refresh the collection list and retry",
 					});
 				}
 				throw error;
@@ -89,9 +90,11 @@ export default router({
 				});
 			} catch (error) {
 				if (isPrismaError(error, PrismaErrorCode.RecordNotFound)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "NOT_FOUND",
 						message: ERROR_MESSAGES.NOT_FOUND,
+						why: `No collection ${input.id} is owned by the user`,
+						fix: "Refresh the collection list, it may already be deleted",
 					});
 				}
 				throw error;
@@ -199,9 +202,11 @@ export default router({
 			});
 
 			if (!collection) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: `No collection ${input.id} is owned by the user`,
+					fix: "Check the collection link or open it from the collection list",
 				});
 			}
 

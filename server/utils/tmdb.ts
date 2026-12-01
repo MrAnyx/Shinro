@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { FetchError, ofetch } from "ofetch";
 import type { ZodType } from "zod";
 
@@ -32,7 +31,12 @@ export const tmdb = async <T = unknown>(url: string, options?: FetchOptions<T>):
 		raw = await fetch(url, fetchOptions);
 	} catch (err) {
 		if (err instanceof FetchError && err.statusCode === 404) {
-			throw new TRPCError({ code: "NOT_FOUND", message: ERROR_MESSAGES.NOT_FOUND });
+			throw createTrpcError({
+				code: "NOT_FOUND",
+				message: ERROR_MESSAGES.NOT_FOUND,
+				why: `TMDb returned 404 for ${url}`,
+				fix: "Check that the TMDb ID exists",
+			});
 		}
 		throw err;
 	}

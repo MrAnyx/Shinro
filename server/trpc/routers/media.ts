@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { Prisma } from "#prisma/client";
@@ -78,9 +77,11 @@ export default router({
 					externalId: input.externalId,
 				};
 			} else {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "BAD_REQUEST",
 					message: ERROR_MESSAGES.BAD_REQUEST,
+					why: "Unsupported media lookup type",
+					fix: 'Use the "id" or "externalId" lookup type',
 				});
 			}
 
@@ -95,9 +96,11 @@ export default router({
 			});
 
 			if (!media) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: "No media matching the lookup is owned by the user",
+					fix: "Add the media to the library before managing its collections",
 				});
 			}
 
@@ -143,9 +146,11 @@ export default router({
 				});
 
 				if (!media) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "NOT_FOUND",
 						message: ERROR_MESSAGES.NOT_FOUND,
+						why: `No media ${input.id} is owned by the user`,
+						fix: "Refresh the page, the media may have been deleted",
 					});
 				}
 

@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { Prisma } from "#prisma/client";
@@ -20,9 +19,11 @@ export default router({
 		.output(UserSchema)
 		.mutation(async ({ input, ctx }) => {
 			if (!useRuntimeConfig().public.allowRegistration) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "FORBIDDEN",
 					message: "Registration is disabled on this instance",
+					why: "NUXT_PUBLIC_ALLOW_REGISTRATION is false",
+					fix: "Ask the administrator for an account or to enable registration",
 				});
 			}
 
@@ -49,9 +50,11 @@ export default router({
 				return user;
 			} catch (error) {
 				if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "CONFLICT",
 						message: ERROR_MESSAGES.CONFLICT,
+						why: "The username is already taken",
+						fix: "Choose another username",
 					});
 				}
 				throw error;
@@ -91,9 +94,11 @@ export default router({
 				);
 
 				if (!user || !isPasswordValid) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "UNAUTHORIZED",
 						message: "Invalid username or password",
+						why: user ? "Wrong password" : "Unknown username",
+						fix: "Check the credentials and retry",
 					});
 				}
 
@@ -151,9 +156,11 @@ export default router({
 			});
 
 			if (!user) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: "The session user no longer exists",
+					fix: "Sign in again",
 				});
 			}
 
@@ -192,9 +199,11 @@ export default router({
 					});
 
 					if (!user) {
-						throw new TRPCError({
+						throw createTrpcError({
 							code: "NOT_FOUND",
 							message: ERROR_MESSAGES.NOT_FOUND,
+							why: "The session user no longer exists",
+							fix: "Sign in again",
 						});
 					}
 
@@ -202,9 +211,11 @@ export default router({
 						input.password !== undefined &&
 						!(await verifyPassword(input.currentPassword ?? "", user.passwordHash))
 					) {
-						throw new TRPCError({
+						throw createTrpcError({
 							code: "FORBIDDEN",
 							message: "Current password is incorrect",
+							why: "The current password doesn't match the stored hash",
+							fix: "Enter the current password correctly",
 						});
 					}
 
@@ -234,9 +245,11 @@ export default router({
 				});
 			} catch (error) {
 				if (isPrismaError(error, PrismaErrorCode.UniqueConstraintFailed)) {
-					throw new TRPCError({
+					throw createTrpcError({
 						code: "CONFLICT",
 						message: ERROR_MESSAGES.CONFLICT,
+						why: "The new username is already taken",
+						fix: "Choose another username",
 					});
 				}
 				throw error;
@@ -281,9 +294,11 @@ export default router({
 			});
 
 			if (!user) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "NOT_FOUND",
 					message: ERROR_MESSAGES.NOT_FOUND,
+					why: "The session user no longer exists",
+					fix: "Sign in again",
 				});
 			}
 
@@ -310,9 +325,11 @@ export default router({
 		.output(UserSchema)
 		.mutation(async ({ ctx, input }) => {
 			if (!(await verifyAdminSetupToken(input.token))) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "FORBIDDEN",
 					message: "Invalid or expired setup token",
+					why: "The token doesn't match the pending admin setup token, or it expired",
+					fix: "Copy the token from the latest server logs, or restart the server to get a new one",
 				});
 			}
 
@@ -337,9 +354,11 @@ export default router({
 			await deleteAdminSetupToken();
 
 			if (!user) {
-				throw new TRPCError({
+				throw createTrpcError({
 					code: "CONFLICT",
 					message: "This instance already has an administrator",
+					why: "Another account claimed the admin role first",
+					fix: "Ask the current administrator for access",
 				});
 			}
 

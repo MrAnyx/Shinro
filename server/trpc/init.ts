@@ -1,4 +1,4 @@
-import { initTRPC, TRPCError } from "@trpc/server";
+import { initTRPC } from "@trpc/server";
 
 import { createContext } from "#server/trpc/context";
 
@@ -42,9 +42,11 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
 	const token = getSessionCookie(ctx.event);
 
 	if (!token) {
-		throw new TRPCError({
+		throw createTrpcError({
 			code: "UNAUTHORIZED",
 			message: "You must login first before using this procedure",
+			why: "The request has no session cookie",
+			fix: "Sign in to get a session",
 		});
 	}
 
@@ -65,18 +67,22 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
 	});
 
 	if (!session || !session.user) {
-		throw new TRPCError({
+		throw createTrpcError({
 			code: "UNAUTHORIZED",
 			message: "Session is invalid or doesn't exist",
+			why: "The session cookie matches no stored session (signed out, revoked, or account deleted)",
+			fix: "Sign in again",
 		});
 	}
 
 	if (session.expiresAt < new Date()) {
 		await prisma.session.deleteMany({ where: { id: session.id } });
 
-		throw new TRPCError({
+		throw createTrpcError({
 			code: "UNAUTHORIZED",
 			message: "Session has expired. You must login again",
+			why: "The session reached its fixed lifetime (NUXT_SESSION_LIFETIME_DAYS)",
+			fix: "Sign in again",
 		});
 	}
 
@@ -85,9 +91,11 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
 
 export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 	if (ctx.user.role !== "ADMIN") {
-		throw new TRPCError({
+		throw createTrpcError({
 			code: "FORBIDDEN",
 			message: "User doesn't have the right authorizations",
+			why: `The procedure requires the ADMIN role, the user has the ${ctx.user.role} role`,
+			fix: "Ask an administrator for access",
 		});
 	}
 
@@ -114,9 +122,11 @@ export const rateLimitMiddleware = <TInput = unknown>({ name, limit, windowSecon
 		if (!allowed) {
 			setResponseHeader(ctx.event, "Retry-After", retryAfterSeconds);
 
-			throw new TRPCError({
+			throw createTrpcError({
 				code: "TOO_MANY_REQUESTS",
 				message: `Too many attempts, please try again in ${Math.ceil(retryAfterSeconds / 60)} minute(s)`,
+				why: `The "${name}" rate limit of ${limit} requests per ${windowSeconds}s was reached`,
+				fix: `Wait ${retryAfterSeconds}s before retrying`,
 			});
 		}
 
@@ -133,9 +143,11 @@ export const featureMiddleware = (feature: Feature) =>
 		const flag = `enable${feature.charAt(0).toUpperCase()}${feature.slice(1)}` as `enable${Capitalize<Feature>}`;
 
 		if (!useRuntimeConfig().public[flag]) {
-			throw new TRPCError({
+			throw createTrpcError({
 				code: "FORBIDDEN",
 				message: `The ${feature} feature is disabled on this instance`,
+				why: `NUXT_PUBLIC_ENABLE_${feature.toUpperCase()} is false`,
+				fix: `Set NUXT_PUBLIC_ENABLE_${feature.toUpperCase()}=true and restart the server to enable it`,
 			});
 		}
 

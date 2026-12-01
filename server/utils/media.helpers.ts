@@ -1,5 +1,3 @@
-import { TRPCError } from "@trpc/server";
-
 import type { DbOptions } from "#server/utils/prisma";
 
 /**
@@ -34,9 +32,11 @@ export const setMediaCollections = async (
 		});
 
 		if (ownedCollectionsCount !== uniqueCollectionIds.length) {
-			throw new TRPCError({
+			throw createTrpcError({
 				code: "FORBIDDEN",
 				message: "One or more selected collections are invalid",
+				why: `${uniqueCollectionIds.length - ownedCollectionsCount} selected collection(s) don't exist or belong to another user`,
+				fix: "Reload the collections and select them again",
 			});
 		}
 	}

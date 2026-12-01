@@ -6,6 +6,5 @@ export default defineEvlog({
 	// One wide event per API request (tRPC included); static assets and page loads stay quiet
 	include: ["/api/**"],
 	pretty: true,
-	minLevel: "info",
 	enabled: true,
 });
