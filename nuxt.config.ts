@@ -68,8 +68,7 @@ export default defineNuxtConfig({
 			},
 		},
 	},
-	// Server logging is configured in evlog.config.ts
-	modules: ["@nuxt/ui", "@pinia/nuxt", "@nuxt/image", "evlog/nuxt"],
+	modules: ["@nuxt/ui", "@pinia/nuxt", "@nuxt/image"],
 	ssr: false,
 	typescript: {
 		strict: true,

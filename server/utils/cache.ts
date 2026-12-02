@@ -18,10 +18,14 @@ export async function useCache<T extends StorageValue>(
 
 	const cached = await store.getItem<T>(cacheKey);
 
+	const cacheLogger = logger.withTag("cache");
+
 	if (cached !== null) {
+		cacheLogger.debug(`hit ${cacheKey}`);
 		return cached;
 	}
 
+	cacheLogger.debug(`miss ${cacheKey}`);
 	const result = await fn();
 	await store.setItem(cacheKey, result, { ttl });
 

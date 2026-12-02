@@ -30,10 +30,20 @@ export default defineNitroPlugin(() => {
 			: [],
 	);
 
+	const enabledFeatures = Object.entries(features)
+		.filter(([key, value]) => key.startsWith("enable") && value === true)
+		.map(([key]) => key.slice("enable".length).toLowerCase());
+
+	logger
+		.withTag("config")
+		.info(
+			`Features: ${enabledFeatures.join(", ") || "none"}; registration ${features.allowRegistration ? "open" : "closed"}`,
+		);
+
 	if (issues.length) {
 		const error = new Error("Invalid runtime configuration, check the logs for details.");
 
-		log.error({ error: error.message, issues });
+		logger.withTag("config").error(error.message, issues);
 		throw error;
 	}
 });

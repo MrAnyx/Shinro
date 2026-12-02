@@ -37,6 +37,7 @@ export const useClientAsyncData = <T>(fetcher: () => Promise<T>, options?: Optio
 		}
 
 		if (onError) {
+			logger.withTag("async-data").error(`Request "${resolvedKey}" failed`, err);
 			onError(err.cause);
 			return;
 		}

@@ -26,10 +26,16 @@ export const tmdb = async <T = unknown>(url: string, options?: FetchOptions<T>):
 	const { schema, ...fetchOptions } = options ?? {};
 	const fetch = await _tmdb();
 
+	const tmdbLogger = logger.withTag("tmdb");
+	const start = Date.now();
+
 	let raw: unknown;
 	try {
 		raw = await fetch(url, fetchOptions);
+		tmdbLogger.debug(`GET ${url} (${Date.now() - start}ms)`);
 	} catch (err) {
+		tmdbLogger.warn(`GET ${url} failed (${Date.now() - start}ms)`, err instanceof FetchError ? err.message : err);
+
 		if (err instanceof FetchError && err.statusCode === 404) {
 			throw createTrpcError({
 				code: "NOT_FOUND",

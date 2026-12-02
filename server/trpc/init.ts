@@ -77,6 +77,7 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
 
 	if (session.expiresAt < new Date()) {
 		await prisma.session.deleteMany({ where: { id: session.id } });
+		logger.withTag("auth").info(`Expired session removed (${session.user.id})`);
 
 		throw createTrpcError({
 			code: "UNAUTHORIZED",
@@ -91,6 +92,7 @@ export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
 
 export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 	if (ctx.user.role !== "ADMIN") {
+		logger.withTag("auth").warn(`Non-admin user ${ctx.user.id} tried an admin procedure`);
 		throw createTrpcError({
 			code: "FORBIDDEN",
 			message: "User doesn't have the right authorizations",
@@ -121,6 +123,7 @@ export const rateLimitMiddleware = <TInput = unknown>({ name, limit, windowSecon
 
 		if (!allowed) {
 			setResponseHeader(ctx.event, "Retry-After", retryAfterSeconds);
+			logger.withTag("rate-limit").warn(`"${name}" limit reached for ${ip}`);
 
 			throw createTrpcError({
 				code: "TOO_MANY_REQUESTS",

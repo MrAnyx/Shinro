@@ -21,7 +21,7 @@ export const hasAdminUser = async ({ db = prisma }: DbOptions = {}) =>
  * Any previously issued token is replaced.
  */
 export const createAdminSetupToken = async () => {
-	// Hex keeps the token easy to copy from logs and out of evlog's PII redaction patterns
+	// Hex keeps the token easy to copy from logs
 	const token = randomBytes(32).toString("hex");
 
 	await useStorage(ADMIN_SETUP_STORAGE).setItem<StoredAdminSetupToken>(

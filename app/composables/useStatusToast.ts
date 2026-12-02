@@ -35,6 +35,8 @@ export const useStatusToast = () => {
 			description = error.message;
 		}
 
+		logger.withTag("toast").error(description, error);
+
 		return notify("error", { title: "Error", description, ...opts });
 	};
 
