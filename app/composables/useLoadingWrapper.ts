@@ -8,6 +8,7 @@ export function useLoadingWrapper<T extends unknown[]>(fn: (...args: T) => Promi
 		try {
 			await fn(...args);
 		} catch (e) {
+			logger.error("Loading wrapper action failed", e);
 			error.value = e;
 		} finally {
 			loading.value = false;

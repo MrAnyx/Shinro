@@ -1,8 +1,4 @@
-import { createConsola } from "consola";
-
 export default defineNuxtPlugin((nuxtApp) => {
-	const logger = createConsola({ level: import.meta.dev ? 4 : 3 }).withTag("shinro-client");
-
 	nuxtApp.hook("app:error", (error) => {
 		logger.error("Unrecoverable application error", error);
 	});
@@ -11,5 +7,19 @@ export default defineNuxtPlugin((nuxtApp) => {
 		logger.error(`Vue error (${info})`, error);
 	});
 
-	return { provide: { logger } };
+	nuxtApp.hook("app:chunkError", ({ error }) => {
+		logger.error("Failed to load an application chunk", error);
+	});
+
+	nuxtApp.hook("page:finish", () => {
+		logger.withTag("router").debug(`Navigated to ${useRoute().fullPath}`);
+	});
+
+	nuxtApp.$router.onError?.((error) => {
+		logger.withTag("router").error("Navigation error", error);
+	});
+
+	window.addEventListener("unhandledrejection", (event) => {
+		logger.error("Unhandled promise rejection", event.reason);
+	});
 });

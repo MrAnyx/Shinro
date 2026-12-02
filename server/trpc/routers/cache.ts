@@ -9,8 +9,9 @@ export default router({
 	clear: adminProcedure
 		.input(z.void())
 		.output(z.void())
-		.mutation(async () => {
+		.mutation(async ({ ctx }) => {
 			const storage = useStorage("redis");
 			await storage.clear();
+			logger.withTag("cache").warn(`Cache cleared by admin (${ctx.user.id})`);
 		}),
 });

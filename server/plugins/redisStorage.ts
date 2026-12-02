@@ -11,4 +11,5 @@ export default defineNitroPlugin(() => {
 
 	// Mount driver
 	storage.mount("redis", driver);
+	logger.withTag("redis").debug("Storage driver mounted");
 });

@@ -4,6 +4,8 @@ import { Prisma } from "#prisma/client";
 import { Role } from "#prisma/enums";
 import { router, publicProcedure, protectedProcedure, rateLimitMiddleware } from "#server/trpc/init";
 
+const authLogger = logger.withTag("auth");
+
 // Same parameters as real password hashes so failed lookups and wrong passwords take the same time
 const DUMMY_PASSWORD_HASH = hashPassword("shinro-dummy-password");
 
@@ -46,6 +48,7 @@ export default router({
 				});
 
 				setSessionCookie(ctx.event, sessionToken);
+				authLogger.info(`User registered (${user.id})`);
 
 				return user;
 			} catch (error) {
@@ -115,6 +118,8 @@ export default router({
 			});
 
 			setSessionCookie(ctx.event, sessionToken);
+			authLogger.info(`User signed in (${user.id})`);
+
 			return user;
 		}),
 
@@ -129,6 +134,7 @@ export default router({
 			});
 
 			deleteSessionCookie(ctx.event);
+			authLogger.info(`User signed out (${ctx.user.id})`);
 		}),
 
 	logoutOthers: protectedProcedure
@@ -141,6 +147,8 @@ export default router({
 					id: { not: ctx.sessionId },
 				},
 			});
+
+			authLogger.info(`User ${ctx.user.id} revoked ${count} other session(s)`);
 
 			return { count };
 		}),
@@ -267,6 +275,7 @@ export default router({
 			});
 
 			deleteSessionCookie(ctx.event);
+			authLogger.warn(`User account deleted (${ctx.user.id})`);
 		}),
 
 	verifyPassword: protectedProcedure
@@ -325,6 +334,7 @@ export default router({
 		.output(UserSchema)
 		.mutation(async ({ ctx, input }) => {
 			if (!(await verifyAdminSetupToken(input.token))) {
+				authLogger.warn(`Invalid admin setup token submitted (${ctx.user.id})`);
 				throw createTrpcError({
 					code: "FORBIDDEN",
 					message: "Invalid or expired setup token",
@@ -352,6 +362,10 @@ export default router({
 			});
 
 			await deleteAdminSetupToken();
+
+			if (user) {
+				authLogger.warn(`User promoted to ADMIN (${ctx.user.id})`);
+			}
 
 			if (!user) {
 				throw createTrpcError({

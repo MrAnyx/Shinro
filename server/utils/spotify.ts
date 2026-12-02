@@ -40,6 +40,7 @@ const getSpotifyToken = async (): Promise<string> => {
 		const token = await useCache<TokenCache>(
 			SPOTIFY_TOKEN_CACHE_KEY,
 			async () => {
+				logger.withTag("spotify").info("Requesting a new access token");
 				const { clientId, clientSecret } = useRuntimeConfig().spotify;
 				const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
 
@@ -88,7 +89,17 @@ export const spotify = async <T = unknown>(url: string, options?: FetchOptions<T
 	const { schema, ...fetchOptions } = options ?? {};
 	const fetch = await _spotify();
 
-	const raw = await fetch(url, fetchOptions);
+	const spotifyLogger = logger.withTag("spotify");
+	const start = Date.now();
+
+	let raw: unknown;
+	try {
+		raw = await fetch(url, fetchOptions);
+		spotifyLogger.debug(`GET ${url} (${Date.now() - start}ms)`);
+	} catch (err) {
+		spotifyLogger.warn(`GET ${url} failed (${Date.now() - start}ms)`, err instanceof Error ? err.message : err);
+		throw err;
+	}
 
 	if (schema) {
 		return schema.parseAsync(raw);

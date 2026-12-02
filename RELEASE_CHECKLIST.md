@@ -63,6 +63,9 @@ Run from the repository root on the exact release candidate. Save command output
 - [ ] Refresh the landing page. Expected: it still loads correctly.
 - [ ] Open login and registration using both in-app links and direct URLs. Expected: both routes load when registration is enabled.
 - [ ] Visit pages and trigger tRPC calls (including a failing one such as an unauthenticated protected procedure). Expected: the server logs one consola line per request (`METHOD path status (duration)`), with 4xx as warnings and 5xx as errors; `/_nuxt` assets are not logged; tRPC errors include the procedure path.
+- [ ] Register, sign in, sign out, revoke other sessions, delete an account, claim admin (valid and invalid token), clear the cache as admin, and hit a login rate limit. Expected: each action logs one `auth`, `cache` or `rate-limit` server line with the user ID or client IP; no passwords, usernames, tokens, or cookies appear in any log line.
+- [ ] Load a movie or music page in dev (debug level). Expected: `tmdb`, `spotify` and `cache` lines show requests, durations and hits/misses; a failing TMDb call logs a warning.
+- [ ] In the browser console, sign in, navigate, hit a disabled feature route, and trigger a failing tRPC call. Expected: `shinro-client` lines for the `auth`, `router` and `trpc` tags (debug lines only in dev), and no credentials in the output.
 - [ ] Trigger a Vue runtime error in the browser. Expected: it appears in the browser console through the `shinro-client` logger, and the app stays usable.
 - [ ] Check the server logs. Expected: no startup errors, leaked credentials, session tokens, passwords, or unexplained 5xx errors.
 - [ ] Confirm the running application can reach PostgreSQL, Redis, and TMDb.

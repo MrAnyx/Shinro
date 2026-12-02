@@ -27,7 +27,9 @@ export const useUserStore = defineStore("user", {
 
 			try {
 				this.user = await trpc.user.login.mutate(payload);
+				logger.withTag("auth").info("Signed in");
 			} catch (error) {
+				logger.withTag("auth").warn("Sign in failed");
 				this.user = null;
 				throw error;
 			}
@@ -38,7 +40,9 @@ export const useUserStore = defineStore("user", {
 
 			try {
 				this.user = await trpc.user.register.mutate(payload);
+				logger.withTag("auth").info("Registered a new account");
 			} catch (error) {
+				logger.withTag("auth").warn("Registration failed");
 				this.user = null;
 				throw error;
 			}
@@ -49,6 +53,7 @@ export const useUserStore = defineStore("user", {
 
 			try {
 				await trpc.user.logout.mutate();
+				logger.withTag("auth").info("Signed out");
 			} finally {
 				this.user = null;
 				clearNuxtData();
@@ -71,6 +76,7 @@ export const useUserStore = defineStore("user", {
 			try {
 				this.user = await trpc.user.me.query();
 			} catch (err) {
+				logger.withTag("auth").debug("No active session", err);
 				this.user = null;
 				throw err;
 			}
