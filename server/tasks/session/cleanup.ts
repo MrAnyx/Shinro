@@ -1,15 +1,10 @@
-import { createLogger } from "evlog";
-
 export default defineTask({
 	meta: {
 		name: "session:cleanup",
 		description: "Delete expired sessions",
 	},
 	async run() {
-		const log = createLogger({
-			operation: "session:cleanup",
-			task: true,
-		});
+		const taskLogger = logger.withTag("session:cleanup");
 
 		try {
 			const { count } = await prisma.session.deleteMany({
@@ -18,14 +13,12 @@ export default defineTask({
 				},
 			});
 
-			log.set({ deletedSessions: count });
+			taskLogger.info(`Deleted ${count} expired session(s)`);
 
 			return { result: { deletedSessions: count } };
 		} catch (err) {
-			log.error(err instanceof Error ? err : new Error(String(err)));
+			taskLogger.error("Unable to delete expired sessions", err);
 			throw err;
-		} finally {
-			log.emit();
 		}
 	},
 });

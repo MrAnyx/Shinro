@@ -33,7 +33,7 @@ export default defineNitroPlugin(() => {
 	if (issues.length) {
 		const error = new Error("Invalid runtime configuration, check the logs for details.");
 
-		log.error({ error: error.message, issues });
+		logger.withTag("config").error(error.message, issues);
 		throw error;
 	}
 });

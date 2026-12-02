@@ -1,32 +1,11 @@
 {
 	"version": 2,
 	"skills": {
-		"analyze-logs": {
-			"source": "evlog.dev",
-			"sourceUrl": "https://www.evlog.dev",
-			"sourceType": "well-known",
-			"computedHash": "7eb0c4aa4c517767bec18b858523c9021485d054b7ecae0d4f9fb6e428b0c8ff",
-			"wellKnownDigest": "sha256:9e26882ed5233c01cae6d530b7b3b3c3a8c187ec53e269448d823e0065b06d09"
-		},
-		"build-audit-logs": {
-			"source": "evlog.dev",
-			"sourceUrl": "https://www.evlog.dev",
-			"sourceType": "well-known",
-			"computedHash": "8bbbb575aa15977228e7246bb702537bc3d0304cf8b88bfd52909738fce636fa",
-			"wellKnownDigest": "sha256:b23d47912c43ca0ef77c001186fcefe57133d5872124c368881e1424ae4b9836"
-		},
 		"nuxt-ui": {
 			"source": "nuxt/ui",
 			"sourceType": "github",
 			"skillPath": "skills/nuxt-ui/SKILL.md",
 			"computedHash": ""
-		},
-		"review-logging-patterns": {
-			"source": "evlog.dev",
-			"sourceUrl": "https://www.evlog.dev",
-			"sourceType": "well-known",
-			"computedHash": "d42707471987a8666284ff088978546539407d2183cc3d3669774ceaf9afc3c5",
-			"wellKnownDigest": "sha256:fa3406373bb8bae8cc3a800c6ab1d0d35c222b79c32912b8d66012c80fb5e03a"
 		}
 	}
 }
