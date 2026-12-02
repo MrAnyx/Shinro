@@ -2,6 +2,7 @@ import { createTRPCClient, httpLink } from "@trpc/client";
 import type { AppRouter } from "~~/server/trpc/router";
 
 const trpcLogger = logger.withTag("trpc");
+const baseUrl = "/api/trpc";
 
 export default defineNuxtPlugin(() => {
 	const client = createTRPCClient<AppRouter>({
@@ -9,14 +10,14 @@ export default defineNuxtPlugin(() => {
 			httpLink({
 				// maxItems: 10,
 				// maxURLLength: 2048,
-				url: "/api/trpc",
+				url: baseUrl,
 				async fetch(input, init) {
 					const start = performance.now();
 					const url = new URL(
 						typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
 						location.origin,
 					);
-					const label = `${init?.method ?? "GET"} ${url.pathname.replace("/api/trpc/", "")}`;
+					const label = `${init?.method ?? "GET"} ${url.pathname.replace(`${baseUrl}/`, "")}`;
 
 					try {
 						const response = await fetch(input, init);
