@@ -77,6 +77,7 @@ const initializationStore = useInitializationStore();
 const collectionStore = useCollectionStore();
 const movieStore = useMovieStore();
 const serieStore = useSerieStore();
+const musicStore = useMusicStore();
 const userStore = useUserStore();
 const mediaStore = useMediaStore();
 const config = useRuntimeConfig().public;
@@ -140,9 +141,8 @@ const mediaItems = computed<NavigationMenuItem[]>(() => {
 		config.enableMusics && {
 			label: "Music",
 			icon: "i-lucide-music",
-			badge: { label: "Soon", color: "info" },
-			to: "#",
-			disabled: true,
+			badge: musicStore.total,
+			to: "/app/musics",
 		},
 		config.enableBooks && {
 			label: "Books",

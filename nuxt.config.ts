@@ -66,6 +66,12 @@ export default defineNuxtConfig({
 					imageSize: "original",
 				},
 			},
+			spotify: {
+				provider: "~/lib/providers/spotify.ts",
+				options: {
+					baseURL: "https://i.scdn.co/image",
+				},
+			},
 		},
 	},
 	modules: ["@nuxt/ui", "@pinia/nuxt", "@nuxt/image"],

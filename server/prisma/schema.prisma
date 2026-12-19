@@ -41,6 +41,7 @@ enum MediaStatus {
 
 enum ImageType {
     TMDB
+    SPOTIFY
 }
 
 model User {
@@ -100,6 +101,7 @@ model Media {
 
     movie       Movie?
     serie       Serie?
+    music       Music?
     collections CollectionMedia[]
 
     @@unique([ownerId, type, externalId], where: { externalId: { not: null } })
@@ -123,6 +125,13 @@ model Movie {
 
 model Serie {
     id       String  @id @db.Uuid
+    overview String? @db.Text
+    media    Media   @relation(fields: [id], references: [id], onDelete: Cascade)
+}
+
+model Music {
+    id       String  @id @db.Uuid
+    artist   String? @db.VarChar(255)
     overview String? @db.Text
     media    Media   @relation(fields: [id], references: [id], onDelete: Cascade)
 }

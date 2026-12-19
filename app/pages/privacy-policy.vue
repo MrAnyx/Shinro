@@ -31,7 +31,7 @@
 			/>
 			<UPageCard
 				title="Public API"
-				description="Movie and series searches and details may be requested from TMDB; instance hosting and logs depend on the operator."
+				description="Movie and series searches and details may be requested from TMDB, and music from Spotify; instance hosting and logs depend on the operator."
 				icon="i-lucide-globe"
 				variant="subtle"
 				spotlight
@@ -134,9 +134,18 @@
 					>
 						TMDB
 					</a>
-					. The project also contains a Spotify API helper; if an operator enables related functionality,
-					requests may be made to Spotify under its own terms and privacy policy. Shinro does not use Spotify
-					account credentials for this integration. Third-party services handle data under their own policies.
+					. When an operator enables music, music searches and details are requested from
+					<a
+						href="https://www.spotify.com/legal/privacy-policy/"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="text-primary underline underline-offset-4"
+					>
+						Spotify
+					</a>
+					and album covers are loaded by your browser from Spotify's image servers. Shinro does not use
+					Spotify account credentials for this integration. Third-party services handle data under their own
+					policies.
 				</p>
 				<p class="text-default leading-7">
 					The current app does not include advertising or analytics trackers. Operators may add their own

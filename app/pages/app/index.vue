@@ -48,7 +48,8 @@
 					icon="i-lucide-music"
 					title="Musics"
 					subtitle="Skipped after song 3"
-					:value="0"
+					:value="musicStore.total"
+					to="/app/musics"
 					:disabled="!config.enableMusics"
 				/>
 				<DataCard
@@ -92,7 +93,7 @@
 								:width="60"
 								:height="90"
 								class="rounded-sm"
-								provider="tmdb"
+								:provider="getImageProvider(row.original.imageType)"
 								:src="row.original.imagePath"
 							/>
 						</template>
@@ -141,7 +142,7 @@
 									:width="60"
 									:height="90"
 									class="rounded-sm"
-									provider="tmdb"
+									:provider="getImageProvider(row.original.media.imageType)"
 									:src="row.original.media.imagePath"
 								/>
 							</template>
@@ -197,6 +198,7 @@ const userStore = useUserStore();
 const collectionStore = useCollectionStore();
 const movieStore = useMovieStore();
 const serieStore = useSerieStore();
+const musicStore = useMusicStore();
 const config = useRuntimeConfig().public;
 const trpc = useTrpc();
 
@@ -247,6 +249,11 @@ const onMediaSelect = async (media: Media) => {
 		case MediaType.SERIE:
 			return await navigateTo(
 				media.externalId ? `/app/series/external/${media.externalId}` : `/app/series/internal/${media.id}`,
+			);
+
+		case MediaType.MUSIC:
+			return await navigateTo(
+				media.externalId ? `/app/musics/external/${media.externalId}` : `/app/musics/internal/${media.id}`,
 			);
 
 		// other types

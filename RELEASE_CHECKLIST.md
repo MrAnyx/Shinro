@@ -134,7 +134,9 @@ Use only the disposable staging database/accounts.
 - [ ] Add/remove media and favorite/unfavorite a collection; revisit the dashboard. Expected: dashboard values update and remain correct after refresh.
 - [ ] Use all shipped sidebar links. Expected: correct page opens and selected navigation state is accurate.
 - [ ] Use browser back/forward and direct URLs for shipped pages. Expected: navigation works and private data does not flash before authentication finishes.
-- [ ] Inspect Books, Music, Games, and Stats entries. Expected: incomplete/disabled features are clearly presented as unavailable and do not masquerade as working flows.
+- [ ] Inspect Books, Games, and Stats entries. Expected: incomplete/disabled features are clearly presented as unavailable and do not masquerade as working flows.
+- [ ] With music enabled, inspect the sidebar Music item and the dashboard Musics card. Expected: both link to `/app/musics`, show the saved music count, and the sidebar Media total includes music.
+- [ ] Open the dashboard "Recently Added" and favorite collection tables with movies, series, and Spotify music. Expected: TMDb posters and Spotify covers both render (covers load from `i.scdn.co`), media without image show the placeholder, and selecting a music row opens `/app/musics/external/<spotifyId>` or `/app/musics/internal/<id>`.
 - [ ] Verify the dashboard and collection empty states, movie-search no-results state, duplicate-movie response, and duplicate-username response copy. Expected: text reads "Add your first media...", "No movies exist with this title", and "This resource already exists" (for both) with no typos.
 
 ## 7. Check Movies
@@ -219,6 +221,32 @@ Use only the disposable staging database/accounts.
 - [ ] Re-enable movies and restart. Expected: all `movie.*` and `tmdbMovie.*` procedures work again without other changes.
 - [ ] Restore the release's intended movie/series flags and verify enabled routes work again.
 - [ ] With series enabled, inspect the sidebar and a series detail page. Expected: the Series item has no Seasons child, `/app/seasons` is not linked anywhere in the app, and season and episode counts appear only as read-only TMDb badges (no season or episode can be opened, saved, or tracked).
+
+## 8b. Check Music
+
+- [ ] Open `/app/musics` with no music, then with saved music. Expected: the "No music found" empty state with a Search action that opens `/app/musics/search`; then the saved records, with the "My list" badge, the sidebar Music badge, the sidebar Media total, and the dashboard Musics card all matching the number of saved music.
+- [ ] Repeat the series list checks on the music list: local search (title, overview, missing title), clearing the search, and first/middle/last pages. Expected: correct results without missing or duplicated rows; only `music.getAll` is called.
+- [ ] Search Spotify for a known album in `/app/musics/search`. Expected: one `spotifyMusic.search` request; correct title, artists, cover (first image of the Spotify response), type, release date, and track count; at most 10 results per page.
+- [ ] With the network panel open, view music covers in the search table, the music list, the dashboard tables, and the detail sidebar. Expected: table covers request the `ab67616d00004851...` (64px) variant and the detail cover requests `ab67616d00001e02...` (300px) or `ab67616d0000b273...` (640px); every variant of the same album shares the same hash after the first 16 characters and loads without a 404.
+- [ ] Add albums with one and with several artists from Spotify, then open `/app/musics`. Expected: the Artist column shows the first (main) artist stored in `Music.artist`; local search matches the artist name; manually created music shows the artist entered in the "New music" modal (blank stays empty), and a 256-character artist is rejected in the UI and by `music.createFromInternal` / `music.update`.
+- [ ] Search Spotify for `Discovery`, `discovery`, and `  DISCOVERY  `. Expected: identical results; only one `cache:spotify:music:search:<sha256 hex>:1` Redis key is created and no key contains the raw search text.
+- [ ] Page through a search with many results up to the last page. Expected: the total is capped so no page requests an offset of 1000 or more; the last page returns results or an empty list, never an error.
+- [ ] Add a music with the search toggle, refresh, then remove it with the same toggle. Expected: exactly one music is saved with its Spotify name and cover (`imageType` `SPOTIFY`, `imagePath` is the image id only); the row switches between added and unadded; totals change by one.
+- [ ] Send two concurrent `music.createFromExternal` requests for the same Spotify id. Expected: exactly one `Media` row of type `MUSIC` exists for that `(ownerId, type, externalId)`; the other request returns `CONFLICT`, never `INTERNAL_SERVER_ERROR`.
+- [ ] Open the detail page of an external music (`/app/musics/external/<spotifyId>`) both in and not in the library. Expected: one `music.getExternalDetails` request; cover, title, artists subtitle, explicit/type/release date/track count badges, and the Tracks tab with number, title, artists, explicit, and `m:ss` duration render; no label or genres are shown or returned; the sidebar controls match the saved state.
+- [ ] Find an album whose Spotify release date is in the future (pre-release), plus a released album and one with only a release year. Expected: an "Upcoming" badge appears next to the release date in the search table and in the detail page badges only for the future album; released albums show no release-state badge.
+- [ ] Open the external detail page of an album with explicit tracks and of a clean album. Expected: the explicit album shows the "+18" badge and each explicit track has a "+18" badge in the Tracks tab; the clean album shows "Safe" and no track badge. Entries cached before this release may show "Safe" until the 1h Spotify cache expires.
+- [ ] Find albums whose Spotify `release_date_precision` is `day`, `month`, and `year` (old albums often have `1975` or `1975-11`). Expected: the search table and the detail date badge show `Nov 21, 1975`, `Nov 1975`, and `1975` respectively, never an invented month or day, and the date does not shift to the previous day/year in a timezone west of UTC (e.g. set the browser to `America/Los_Angeles`). Movie and series date badges still show the full date.
+- [ ] Open an external music without cover, release date, or album type. Expected: the placeholder image renders, missing badges are hidden, and the page remains usable.
+- [ ] Open the detail page of an internal music (`/app/musics/internal/<id>`). Expected: one `music.getInternalDetails` request; the overview renders; no Spotify-only sections (badges, tracks) appear; removing it after confirmation navigates back to `/app/musics`.
+- [ ] On the music detail page, change the status (music labels: "Listen Later", "Listening", ...), rating (including rapid changes), and collections. Expected: each control updates immediately; values persist after refresh; a failed update shows an error toast and the last server-confirmed value remains displayed.
+- [ ] Create a music from the "New music" modal with collections selected, then edit it. Expected: a single `music.createFromInternal` / `music.update` request each; invalid values are rejected in the UI and through the API without partial records.
+- [ ] Call `music.getExternalDetails`, `music.createFromExternal`, and `music.getById` (`type: "externalMusicId"`) directly with invalid Spotify ids such as `../me`, `4aawyAB9vmqN3uQ7FjRGTy?market=US`, `abc`, and a 23-character id. Expected: `BAD_REQUEST`, no Spotify request, and no new `spotify:music:*` Redis key.
+- [ ] Open `/app/musics/external/<valid but unknown id>`, `/app/musics/internal/<unknown id>`, and another user's internal music ID. Expected: a "Music not found" empty state with "Back to my music" and "Search music" actions, or an error toast for upstream failures; no data of another user is returned.
+- [ ] Call `music.update`, `music.delete`, `music.getAll`, and `music.getInternalDetails` as another user or with a movie/series ID. Expected: `NOT_FOUND` or no rows; nothing is changed or deleted.
+- [ ] Simulate Spotify timeout, rate limit, invalid credentials, or unavailable response on search and detail. Expected: error toast, no saved record, retry works, and no credential leakage.
+- [ ] Set `NUXT_PUBLIC_ENABLE_MUSICS=false`; open `/app/musics`, `/app/musics/search`, `/app/musics/external/<id>`, and call every `music.*` and `spotifyMusic.*` procedure. Expected: the sidebar Music item is hidden, the dashboard card is disabled, URLs show the not-found page, procedures return `FORBIDDEN` without any Spotify request, and the splash screen makes no `music.count` call.
+- [ ] Check the music list, search, and detail pages on mobile width and with keyboard only. Expected: no horizontal overflow; the track table scrolls within its card; all controls are reachable with Tab and Enter.
 
 ## 9. Check Collections
 
@@ -313,6 +341,7 @@ Perform these only in isolated staging and coordinate any service disruption.
 - [ ] Test populated, empty, nullable, and boundary-value data affected by the migration.
 - [ ] Apply `20261117000000_media_external_id_per_type` to data containing external movies and manual media (`externalId` null). Expected: migration succeeds, `Media_externalId_ownerId_key` is gone, `Media_ownerId_type_externalId_key` exists as a partial unique index, and existing movies still open from their TMDb links.
 - [ ] Apply `20261118000000_remove_seasons_episodes` to data containing series plus `SEASON`/`EPISODE` media (some linked to collections). Expected: migration succeeds, those media rows and their collection links are deleted, the `Season` and `Episode` tables are gone, `MediaType` no longer contains `SEASON`/`EPISODE`, and series, movies, and collections remain intact.
+- [ ] Apply `20261219000000_music` to prior-release data. Expected: migration succeeds, the `Music` table exists with a nullable `artist` column and a cascading foreign key to `Media`, `ImageType` contains `SPOTIFY`, and existing movies, series, and collections are unchanged.
 - [ ] Start the release candidate against the migrated data and repeat smoke checks.
 - [ ] Write down the recovery approach: forward fix, restore, or other reviewed procedure. Do not assume Prisma migrations automatically roll back.
 - [ ] Confirm no one ran `pnpm db:reset` or `pnpm db:push` against production. Use only the approved production migration process.
@@ -335,6 +364,6 @@ After deployment, run only non-destructive production smoke checks: open the app
 
 ## Known Product Limitations To Track
 
-- Books, music, games, statistics, and Spotify-backed workflows are not currently complete user features.
+- Books, games, and statistics are not currently complete user features. Music track lists show at most the first 50 tracks of an album.
 - Collection detail is currently a placeholder; verify collection CRUD, favorites, and media assignment rather than treating the detail page as complete.
 - There is currently no dedicated test/spec suite or test script; manual staging validation remains necessary until automated coverage is added.

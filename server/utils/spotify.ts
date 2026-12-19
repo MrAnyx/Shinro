@@ -107,3 +107,31 @@ export const spotify = async <T = unknown>(url: string, options?: FetchOptions<T
 
 	return raw as T;
 };
+
+const SPOTIFY_IMAGE_HOST = "i.scdn.co";
+const SPOTIFY_IMAGE_PATH_PREFIX = "/image/";
+
+/**
+ * Get the image id of the first Spotify image, to be used with the `spotify` image provider.
+ */
+export const getSpotifyImagePath = (images: ({ url?: string | null } | null | undefined)[] | null | undefined) => {
+	const url = images?.[0]?.url;
+	if (!url) {
+		return null;
+	}
+
+	try {
+		const { hostname, pathname } = new URL(url);
+		if (hostname !== SPOTIFY_IMAGE_HOST || !pathname.startsWith(SPOTIFY_IMAGE_PATH_PREFIX)) {
+			return null;
+		}
+
+		const id = pathname.slice(SPOTIFY_IMAGE_PATH_PREFIX.length);
+		return /^[0-9a-f]+$/i.test(id) ? id : null;
+	} catch {
+		return null;
+	}
+};
+
+export const getSpotifyArtistNames = (artists: ({ name?: string | null } | null | undefined)[] | null | undefined) =>
+	artists?.map((x) => x?.name?.trim()).filter((x): x is string => !!x) ?? [];
