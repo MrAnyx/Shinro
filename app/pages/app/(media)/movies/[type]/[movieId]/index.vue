@@ -118,75 +118,29 @@
 
 			<UTabs :items="tabs" variant="link">
 				<template #credits>
-					<!-- Credits -->
-					<DetailsCreditCards
+					<MovieCreditsTab
+						:external-movie-id="routeMovieId"
 						:credits="movieDetails?.credits"
-						image-provider="tmdb"
 						:loading="isFetchingDetails"
-						:show-more-to="`https://www.themoviedb.org/movie/${routeMovieId}/cast`"
-						:credit-card-to-fn="(c: TmdbCredit) => `https://www.themoviedb.org/person/${c.id}`"
 					/>
 				</template>
 				<template #saga>
-					<UCard :ui="{ body: 'p-0! h-full' }" class="h-full">
-						<UTable
-							:data="movieDetails?.saga?.movies"
-							:columns="sagaColumns"
-							@select="(_e, row) => openSagaMovie(row.original)"
-						>
-							<template #empty>
-								<UEmpty title="No movie found" variant="naked" icon="i-lucide-ban" />
-							</template>
-							<template #image-cell="{ row }">
-								<ImageFallback
-									:width="60"
-									:height="90"
-									class="rounded-sm"
-									provider="tmdb"
-									:src="row.original.poster_path"
-								/>
-							</template>
-							<template #adult-cell="{ row }">
-								<AdultBadge :adult="row.original.adult ?? undefined" />
-							</template>
-							<template #date-cell="{ row }">
-								<NuxtTime
-									v-if="row.original.release_date"
-									:datetime="row.original.release_date"
-									year="numeric"
-									month="short"
-									day="numeric"
-									timezone="UTC"
-								/>
-							</template>
-							<template #vote-cell="{ row }">
-								<VoteBadge
-									:score="row.original.vote_average ?? undefined"
-									:count="row.original.vote_count ?? undefined"
-								/>
-							</template>
-							<template #actions-cell="{ row }">
-								<ToggleButton
-									variant="ghost"
-									:is-added="!!row.original.internal_movie"
-									:onClickOn="() => addSagaMovieToMyList(row.original)"
-									:onClickOff="() => removeSagaMovieFromMyList(row.original)"
-								/>
-							</template>
-						</UTable>
-					</UCard>
+					<MovieSagaTab
+						:movies="movieDetails?.saga?.movies"
+						@add="addSagaMovieToMyList"
+						@remove="removeSagaMovieFromMyList"
+					/>
 				</template>
 			</UTabs>
 		</main>
 	</div>
 </template>
 <script setup lang="ts">
-import type { ButtonProps, TabsItem, TableColumn } from "@nuxt/ui";
+import type { ButtonProps, TabsItem } from "@nuxt/ui";
 import { useDebounceFn } from "@vueuse/core";
 
 import { LazyMovieFormModal } from "#components";
 import { MediaStatus } from "#prisma/enums";
-import type { TmdbCredit } from "~/types/tmdb";
 
 definePageMeta({
 	validate(route) {
@@ -285,45 +239,6 @@ const tabs = computed<TabsItem[]>(() => [
 		? [{ icon: "i-lucide-layers", label: `Saga (${sagaName.value})`, slot: "saga" }]
 		: []),
 ]);
-
-// Saga table structure
-const sagaColumns: TableColumn<TmdbMovieSagaMovie>[] = [
-	{
-		id: "image",
-		meta: { class: { td: "w-[60px]" } },
-	},
-	{
-		id: "title",
-		header: "Title",
-		cell: ({ row }) => row.original.internal_movie?.media.name ?? row.original.title,
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
-	},
-	{
-		id: "synopsis",
-		header: "Synopsis",
-		cell: ({ row }) => row.original.internal_movie?.overview ?? row.original.overview,
-		meta: { class: { td: "max-w-[300px] truncate" } },
-	},
-	{
-		id: "adult",
-		header: "Category",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "date",
-		header: "Released At",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "vote",
-		header: "Vote",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "actions",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-];
 
 // Helper: keep the saga table in sync by attaching (or clearing) the user's movie on the matching saga entry
 const _syncSagaMovieUserEntry = (externalId?: string, internalMovie?: Movie) => {
@@ -495,7 +410,4 @@ const removeSagaMovieFromMyList = (tmdbSagaMovie: TmdbMovieSagaMovie) =>
 			_setMovieDetailsMovie();
 		}
 	});
-
-// Navigate to the selected saga movie's external details page
-const openSagaMovie = (tmdbMovie: TmdbMovieSagaMovie) => navigateTo({ path: `/app/movies/external/${tmdbMovie.id}` });
 </script>

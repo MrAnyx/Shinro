@@ -122,13 +122,10 @@
 
 			<UTabs :items="tabs" variant="link">
 				<template #credits>
-					<!-- Credits -->
-					<DetailsCreditCards
+					<SerieCreditsTab
+						:external-serie-id="routeSerieId"
 						:credits="serieDetails?.credits"
-						image-provider="tmdb"
 						:loading="isFetchingDetails"
-						:show-more-to="`https://www.themoviedb.org/tv/${routeSerieId}/cast`"
-						:credit-card-to-fn="(c: TmdbCredit) => `https://www.themoviedb.org/person/${c.id}`"
 					/>
 				</template>
 			</UTabs>
@@ -141,7 +138,6 @@ import { useDebounceFn } from "@vueuse/core";
 
 import { LazySerieFormModal } from "#components";
 import { MediaStatus } from "#prisma/enums";
-import type { TmdbCredit } from "~/types/tmdb";
 
 definePageMeta({
 	validate(route) {
