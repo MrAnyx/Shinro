@@ -124,6 +124,15 @@
 					<!-- Tracks -->
 					<MusicTrackList :tracks="musicDetails?.tracks" :loading="isFetchingDetails" />
 				</template>
+				<template #artists>
+					<!-- Artists -->
+					<MusicArtistCards
+						:artists="musicDetails?.artists"
+						:total="musicDetails?.artistCount"
+						:loading="isFetchingDetails"
+						:show-more-to="`https://open.spotify.com/album/${encodeURIComponent(routeMusicId)}`"
+					/>
+				</template>
 			</UTabs>
 		</main>
 	</div>
@@ -223,9 +232,14 @@ const rating = computed({
 const isInMyList = computed(() => !!musicDetails.value?.music);
 const userMusicId = computed(() => musicDetails.value?.music?.id);
 
-// Derived UI state: the tracks tab is only shown for external musics
+// Derived UI state: the tracks and artists tabs are only shown for external musics
 const tabs = computed<TabsItem[]>(() =>
-	isExternal.value ? [{ icon: "i-lucide-list-music", label: "Tracks", slot: "tracks" }] : [],
+	isExternal.value
+		? [
+				{ icon: "i-lucide-list-music", label: "Tracks", slot: "tracks" },
+				{ icon: "i-lucide-mic-vocal", label: "Artists", slot: "artists" },
+			]
+		: [],
 );
 
 // Update the music details when the user's music is added, edited, or removed

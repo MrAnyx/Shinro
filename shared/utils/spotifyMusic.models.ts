@@ -27,6 +27,14 @@ export const SpotifyMusicDetailsSchema = z.object({
 	explicit: z.boolean(),
 });
 
+export const SpotifyMusicArtistSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	image_path: z.string().nullish(),
+	// Album artists are main artists, the others only appear on some tracks
+	main: z.boolean(),
+});
+
 export const SpotifyMusicTrackSchema = z.object({
 	id: z.string(),
 	name: z.string().nullish(),

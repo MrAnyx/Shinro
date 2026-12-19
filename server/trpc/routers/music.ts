@@ -7,6 +7,8 @@ const musicFeatureMiddleware = featureMiddleware("musics");
 
 // Spotify returns at most 50 tracks per request
 const SPOTIFY_MAX_TRACKS = 50;
+// Spotify accepts at most 50 artist ids per request
+const SPOTIFY_MAX_ARTISTS = 50;
 
 export default router({
 	/**
@@ -409,6 +411,8 @@ export default router({
 				music,
 				details: null,
 				tracks: [],
+				artists: [],
+				artistCount: 0,
 				collections: collections.map((x) => x.collection),
 			};
 		}),
@@ -479,6 +483,46 @@ export default router({
 				explicit: tracks.some((x) => !!x.explicit),
 			};
 
+			// Distinct artists of the album, then of its tracks, in order of appearance
+			const artistRefs = new Map<string, { name: string; main: boolean }>();
+			const addArtistRefs = (
+				artists: ({ id?: string | null; name?: string | null } | null | undefined)[] | null | undefined,
+				main: boolean,
+			) => {
+				for (const artist of artists ?? []) {
+					const name = artist?.name?.trim();
+					if (artist?.id && name && !artistRefs.has(artist.id)) {
+						artistRefs.set(artist.id, { name, main });
+					}
+				}
+			};
+			addArtistRefs(detailsResponse.artists, true);
+			for (const track of tracksResponse.items ?? []) {
+				addArtistRefs(track?.artists, false);
+			}
+
+			const displayedArtistIds = [...artistRefs.keys()].slice(0, SPOTIFY_MAX_ARTISTS);
+			const artistsResponse =
+				displayedArtistIds.length > 0
+					? await useCache(`spotify:music:${input.externalMusicId}:artists`, () =>
+							spotify("/artists", {
+								schema: SpotifyArtistsDetailsResponseSchema,
+								query: {
+									ids: displayedArtistIds.join(","),
+								},
+							}),
+						)
+					: null;
+			const artistImages = new Map(
+				artistsResponse?.artists?.filter((x) => !!x).map((x) => [x.id, getSpotifyImagePath(x.images)]) ?? [],
+			);
+			const artists = displayedArtistIds.map((id) => ({
+				id,
+				name: artistRefs.get(id)!.name,
+				image_path: artistImages.get(id) ?? null,
+				main: artistRefs.get(id)!.main,
+			}));
+
 			let collections = undefined;
 			if (music) {
 				collections = await prisma.collectionMedia.findMany({
@@ -498,6 +542,8 @@ export default router({
 				music,
 				details,
 				tracks,
+				artists,
+				artistCount: artistRefs.size,
 				collections: collections?.map((x) => x.collection) ?? [],
 			};
 		}),

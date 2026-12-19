@@ -14,6 +14,7 @@ const SpotifyArtistsResponseSchema = z
 	.array(
 		z
 			.object({
+				id: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
@@ -54,6 +55,20 @@ export const SpotifyMusicDetailsResponseSchema = z.object({
 	release_date: z.string().nullish(),
 	release_date_precision: SpotifyReleaseDatePrecisionSchema.nullish().catch(null),
 	total_tracks: z.number().nullish(),
+});
+
+export const SpotifyArtistsDetailsResponseSchema = z.object({
+	artists: z
+		.array(
+			z
+				.object({
+					id: z.string(),
+					name: z.string().nullish(),
+					images: SpotifyImagesResponseSchema,
+				})
+				.nullish(),
+		)
+		.nullish(),
 });
 
 export const SpotifyMusicTracksResponseSchema = z.object({
