@@ -64,7 +64,7 @@
 			</template>
 		</UDashboardSidebar>
 
-		<UDashboardSearch :groups="commandGroups" />
+		<UDashboardSearch v-model:search-term="paletteSearch" :groups="commandGroups" />
 
 		<slot />
 	</UDashboardGroup>
@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import type { NavigationMenuItem, CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
-import { useOnline } from "@vueuse/core";
+import { useOnline, watchDebounced } from "@vueuse/core";
 
 import {
 	LazyShortcutsModal,
@@ -92,6 +92,7 @@ const userStore = useUserStore();
 const mediaStore = useMediaStore();
 const config = useRuntimeConfig().public;
 const { clearCache } = useClearCache();
+const trpc = useTrpc();
 const overlay = useOverlay();
 const shortcutsModal = overlay.create(LazyShortcutsModal);
 const collectionFormModal = overlay.create(LazyCollectionFormModal);
@@ -232,11 +233,73 @@ defineShortcuts(
 	})),
 );
 
+// Command palette: media matching the typed text (server-side search)
+const paletteSearch = ref("");
+const mediaGroups = shallowRef<CommandPaletteGroup<CommandPaletteItem>[]>([]);
+
+const searchMediaGroups = async (term: string) => {
+	const input = { page: 1, search: term, orderBy: [{ sort: "media.name" as const, order: "asc" as const }] };
+	const toGroup = <T extends { id: string; media: { name: string | null; externalId: string | null } }>(
+		id: string,
+		label: string,
+		icon: string,
+		basePath: string,
+		results: T[],
+	): CommandPaletteGroup<CommandPaletteItem> => ({
+		id,
+		label,
+		ignoreFilter: true,
+		items: results.map((item) => ({
+			label: item.media.name ?? "Untitled",
+			icon,
+			onSelect: () =>
+				navigateTo(
+					item.media.externalId
+						? `${basePath}/external/${item.media.externalId}`
+						: `${basePath}/internal/${item.id}`,
+				),
+		})),
+	});
+
+	const [movies, series, musics] = await Promise.all([
+		config.enableMovies ? trpc.movie.getAll.query(input) : null,
+		config.enableSeries ? trpc.serie.getAll.query(input) : null,
+		config.enableMusics ? trpc.music.getAll.query(input) : null,
+	]);
+
+	return [
+		movies && toGroup("media-movies", "Movies", "i-lucide-clapperboard", "/app/movies", movies.results),
+		series && toGroup("media-series", "Series", "i-lucide-tv-minimal-play", "/app/series", series.results),
+		musics && toGroup("media-musics", "Music", "i-lucide-music", "/app/musics", musics.results),
+	].filter((group): group is CommandPaletteGroup<CommandPaletteItem> => !!group && !!group.items?.length);
+};
+
+watchDebounced(
+	paletteSearch,
+	async (value) => {
+		const term = value.trim().slice(0, PAGINATION_SEARCH_MAX_LENGTH);
+		if (!term) {
+			mediaGroups.value = [];
+			return;
+		}
+		try {
+			const groups = await searchMediaGroups(term);
+			if (term === paletteSearch.value.trim().slice(0, PAGINATION_SEARCH_MAX_LENGTH)) {
+				mediaGroups.value = groups;
+			}
+		} catch {
+			mediaGroups.value = [];
+		}
+	},
+	{ debounce: DEBOUNCE_TIMER },
+);
+
 // Command palette: all groups shown in the search dialog
 const commandGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
 	[
 		...navigationGroups.value,
 		createGroup.value,
+		...(paletteSearch.value.trim() ? mediaGroups.value : []),
 		{
 			id: "account",
 			label: "Account",
