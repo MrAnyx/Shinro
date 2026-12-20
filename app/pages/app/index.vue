@@ -136,6 +136,7 @@
 							:columns="favoriteCollectionColumns"
 							:data="collection.medias"
 							:ui="{ tbody: '[&>tr]:h-[123px]' }"
+							@select="(_e, row) => onMediaSelect(row.original.media)"
 						>
 							<template #empty>
 								<UEmpty
