@@ -95,6 +95,7 @@ const form = useTemplateRef("form");
 const toast = useStatusToast();
 const trpc = useTrpc();
 const musicStore = useMusicStore();
+const dataChanged = useDataChangedEvent();
 
 const isInitializing = computed(() => loadingMusic.value || loadingCollections.value);
 const isLoading = computed(() => isInitializing.value || isSubmitting.value);
@@ -181,6 +182,7 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 						collectionIds: payload.data.collections,
 					});
 
+			dataChanged.emit("music");
 			emit("close", { music, collections });
 		} finally {
 			isSubmitting.value = false;

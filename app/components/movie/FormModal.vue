@@ -95,6 +95,7 @@ const form = useTemplateRef("form");
 const toast = useStatusToast();
 const trpc = useTrpc();
 const movieStore = useMovieStore();
+const dataChanged = useDataChangedEvent();
 
 const isInitializing = computed(() => loadingMovie.value || loadingCollections.value);
 const isLoading = computed(() => isInitializing.value || isSubmitting.value);
@@ -181,6 +182,7 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 						collectionIds: payload.data.collections,
 					});
 
+			dataChanged.emit("movie");
 			emit("close", { movie, collections });
 		} finally {
 			isSubmitting.value = false;

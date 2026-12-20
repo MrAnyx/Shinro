@@ -69,7 +69,6 @@ import { LazySerieFormModal } from "#components";
 // Composables
 const overlay = useOverlay();
 const trpc = useTrpc();
-const toast = useStatusToast();
 const serieStore = useSerieStore();
 const { openConfirmationModal } = useConfirmation();
 const { search, page, trimmedSearch } = useSearchPagination();
@@ -147,18 +146,15 @@ watchDebounced(trimmedSearch, () => refresh(), {
 	debounce: DEBOUNCE_TIMER,
 });
 
+// Also covers saves from the global add button and command palette
+useDataChangedEvent().on((entity) => {
+	if (entity === "serie") {
+		refresh();
+	}
+});
+
 // Methods
-const openSerieFormModal = async (serieId?: string) =>
-	toast.withErrorToast(async () => {
-		const instance = serieFormModal.open({ id: serieId });
-
-		const result = await instance.result;
-
-		if (result?.serie) {
-			// Refresh as it may change the order
-			refresh();
-		}
-	});
+const openSerieFormModal = (serieId?: string) => serieFormModal.open({ id: serieId });
 
 const getRowActions = (serie: Serie): DropdownMenuItem[][] => [
 	[

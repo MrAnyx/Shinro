@@ -69,7 +69,6 @@ import { LazyMovieFormModal } from "#components";
 // Composables
 const overlay = useOverlay();
 const trpc = useTrpc();
-const toast = useStatusToast();
 const movieStore = useMovieStore();
 const { openConfirmationModal } = useConfirmation();
 const { search, page, trimmedSearch } = useSearchPagination();
@@ -147,18 +146,15 @@ watchDebounced(trimmedSearch, () => refresh(), {
 	debounce: DEBOUNCE_TIMER,
 });
 
+// Also covers saves from the global add button and command palette
+useDataChangedEvent().on((entity) => {
+	if (entity === "movie") {
+		refresh();
+	}
+});
+
 // Methods
-const openMovieFormModal = async (movieId?: string) =>
-	toast.withErrorToast(async () => {
-		const instance = movieFormModal.open({ id: movieId });
-
-		const result = await instance.result;
-
-		if (result?.movie) {
-			// Refresh as it may change the order
-			refresh();
-		}
-	});
+const openMovieFormModal = (movieId?: string) => movieFormModal.open({ id: movieId });
 
 const getRowActions = (movie: Movie): DropdownMenuItem[][] => [
 	[

@@ -139,20 +139,15 @@ const { data, pending, refresh } = useClientAsyncData(
 
 watchDebounced(trimmedSearch, () => refresh(), { debounce: DEBOUNCE_TIMER });
 
+// Also covers saves from the global add button and command palette
+useDataChangedEvent().on((entity) => {
+	if (entity === "collection") {
+		refresh();
+	}
+});
+
 // Methods
-const openCollectionFormModal = async (collection?: Collection) =>
-	toast.withErrorToast(async () => {
-		const instance = collectionFormModal.open({
-			id: collection?.id,
-		});
-
-		const result = await instance.result;
-
-		if (result) {
-			// Refresh as it may change the order
-			refresh();
-		}
-	});
+const openCollectionFormModal = (collection?: Collection) => collectionFormModal.open({ id: collection?.id });
 
 const getRowActions = (collection: Collection): DropdownMenuItem[][] => [
 	[

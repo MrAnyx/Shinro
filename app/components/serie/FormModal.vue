@@ -96,6 +96,7 @@ const form = useTemplateRef("form");
 const toast = useStatusToast();
 const trpc = useTrpc();
 const serieStore = useSerieStore();
+const dataChanged = useDataChangedEvent();
 
 const isInitializing = computed(() => loadingSerie.value || loadingCollections.value);
 const isLoading = computed(() => isInitializing.value || isSubmitting.value);
@@ -182,6 +183,7 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 						collectionIds: payload.data.collections,
 					});
 
+			dataChanged.emit("serie");
 			emit("close", { serie, collections });
 		} finally {
 			isSubmitting.value = false;

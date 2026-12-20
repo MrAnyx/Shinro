@@ -69,7 +69,6 @@ import { LazyMusicFormModal } from "#components";
 // Composables
 const overlay = useOverlay();
 const trpc = useTrpc();
-const toast = useStatusToast();
 const musicStore = useMusicStore();
 const { openConfirmationModal } = useConfirmation();
 const { search, page, trimmedSearch } = useSearchPagination();
@@ -148,18 +147,15 @@ watchDebounced(trimmedSearch, () => refresh(), {
 	debounce: DEBOUNCE_TIMER,
 });
 
+// Also covers saves from the global add button and command palette
+useDataChangedEvent().on((entity) => {
+	if (entity === "music") {
+		refresh();
+	}
+});
+
 // Methods
-const openMusicFormModal = async (musicId?: string) =>
-	toast.withErrorToast(async () => {
-		const instance = musicFormModal.open({ id: musicId });
-
-		const result = await instance.result;
-
-		if (result?.music) {
-			// Refresh as it may change the order
-			refresh();
-		}
-	});
+const openMusicFormModal = (musicId?: string) => musicFormModal.open({ id: musicId });
 
 const getRowActions = (music: Music): DropdownMenuItem[][] => [
 	[

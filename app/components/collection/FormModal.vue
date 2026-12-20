@@ -68,6 +68,7 @@ const form = useTemplateRef("form");
 const toast = useStatusToast();
 const trpc = useTrpc();
 const collectionStore = useCollectionStore();
+const dataChanged = useDataChangedEvent();
 
 const isInitializing = computed(() => loadingCollection.value);
 const isLoading = computed(() => isInitializing.value || isSubmitting.value);
@@ -131,6 +132,7 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 				});
 			}
 
+			dataChanged.emit("collection");
 			emit("close", updatedCollection);
 		} finally {
 			isSubmitting.value = false;
