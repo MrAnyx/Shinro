@@ -116,7 +116,7 @@
 				v-if="movieDetails?.movie?.media.note && !isFetchingDetails"
 			/>
 
-			<UTabs :items="tabs" variant="link">
+			<UTabs :items="tabs" variant="link" v-if="isExternal">
 				<template #credits>
 					<MovieCreditsTab
 						:external-movie-id="routeMovieId"

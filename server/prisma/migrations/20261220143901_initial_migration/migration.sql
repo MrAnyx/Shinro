@@ -11,7 +11,7 @@ CREATE TYPE "MediaType" AS ENUM ('MOVIE', 'SERIE', 'BOOK', 'MUSIC', 'GAME');
 CREATE TYPE "MediaStatus" AS ENUM ('PLANNED', 'IN_PROGRESS', 'DROPPED', 'PAUSED', 'COMPLETED');
 
 -- CreateEnum
-CREATE TYPE "ImageType" AS ENUM ('TMDB');
+CREATE TYPE "ImageType" AS ENUM ('TMDB', 'SPOTIFY');
 
 -- CreateTable
 CREATE TABLE "User" (
@@ -94,6 +94,14 @@ CREATE TABLE "Serie" (
     CONSTRAINT "Serie_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "Music" (
+    "id" UUID NOT NULL,
+    "artist" VARCHAR(255),
+
+    CONSTRAINT "Music_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
 
@@ -129,3 +137,6 @@ ALTER TABLE "Movie" ADD CONSTRAINT "Movie_id_fkey" FOREIGN KEY ("id") REFERENCES
 
 -- AddForeignKey
 ALTER TABLE "Serie" ADD CONSTRAINT "Serie_id_fkey" FOREIGN KEY ("id") REFERENCES "Media"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Music" ADD CONSTRAINT "Music_id_fkey" FOREIGN KEY ("id") REFERENCES "Media"("id") ON DELETE CASCADE ON UPDATE CASCADE;

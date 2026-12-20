@@ -4,7 +4,7 @@
 
 		<div class="flex gap-2">
 			<RefreshButton @click="refresh()" />
-			<UButton label="New series" leading-icon="i-lucide-plus" @click="openSerieFormModal()" />
+			<UButton label="New serie" leading-icon="i-lucide-plus" @click="openSerieFormModal()" />
 		</div>
 	</div>
 	<UCard :ui="{ body: 'p-0! h-full' }" class="h-full">

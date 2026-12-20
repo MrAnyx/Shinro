@@ -51,16 +51,6 @@
 						:loading="loadingCollections"
 					/>
 				</UFormField>
-				<UFormField label="Overview" name="overview">
-					<UTextarea
-						v-model="state.overview"
-						class="w-full"
-						autoresize
-						:maxrows="10"
-						:disabled="isLoading"
-						:loading="loadingMusic"
-					/>
-				</UFormField>
 				<UFormField label="Note" name="note">
 					<UTextarea
 						v-model="state.note"
@@ -114,7 +104,6 @@ const schema = z.object({
 	artist: ClientMusicValidation.artist,
 	status: ClientMediaValidation.status,
 	collections: z.array(ClientCollectionValidation.id),
-	overview: ClientMusicValidation.overview,
 	note: ClientMediaValidation.note,
 	rating: ClientMediaValidation.rating,
 });
@@ -126,7 +115,6 @@ const state = reactive<Schema>({
 	status: undefined,
 	collections: [],
 	note: "",
-	overview: "",
 	rating: undefined,
 });
 
@@ -145,7 +133,6 @@ watch(music, (m) => {
 	state.artist = m.artist ?? "";
 	state.status = m.media.status ?? undefined;
 	state.note = m.media.note ?? "";
-	state.overview = m.overview ?? "";
 	state.rating = m.media.rating ?? undefined;
 });
 
@@ -180,7 +167,6 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 						id: props.id,
 						name: payload.data.name,
 						artist: payload.data.artist,
-						overview: payload.data.overview,
 						rating: payload.data.rating ?? null,
 						note: payload.data.note,
 						status: payload.data.status ?? null,
@@ -190,7 +176,6 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) =>
 						name: payload.data.name,
 						artist: payload.data.artist,
 						status: payload.data.status ?? null,
-						overview: payload.data.overview,
 						note: payload.data.note,
 						rating: payload.data.rating ?? null,
 						collectionIds: payload.data.collections,

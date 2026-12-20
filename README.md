@@ -88,6 +88,7 @@ The application is available at http://localhost:3000. On first start with no ad
 | `pnpm lint` / `pnpm lint:fix` | Run oxlint (and autofix).                 |
 | `pnpm fmt` / `pnpm fmt:fix`   | Check / write formatting with oxfmt.      |
 | `pnpm typecheck`              | Type-check the Nuxt app.                  |
+| `pnpm validate`               | Run `nuxi prepare`, then type-check.      |
 | `pnpm db:generate`            | Regenerate the Prisma client.             |
 | `pnpm db:migrate`             | Create and apply a development migration. |
 | `pnpm db:studio`              | Open Prisma Studio.                       |

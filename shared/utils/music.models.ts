@@ -3,7 +3,6 @@ import { z } from "zod";
 export const BaseMusicSchema = z.object({
 	id: z.uuid(),
 	artist: z.string().nullable(),
-	overview: z.string().nullable(),
 });
 
 export const MusicSchema = BaseMusicSchema.extend({

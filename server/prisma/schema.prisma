@@ -130,8 +130,7 @@ model Serie {
 }
 
 model Music {
-    id       String  @id @db.Uuid
-    artist   String? @db.VarChar(255)
-    overview String? @db.Text
-    media    Media   @relation(fields: [id], references: [id], onDelete: Cascade)
+    id     String  @id @db.Uuid
+    artist String? @db.VarChar(255)
+    media  Media   @relation(fields: [id], references: [id], onDelete: Cascade)
 }

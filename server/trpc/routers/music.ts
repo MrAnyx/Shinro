@@ -20,7 +20,6 @@ export default router({
 			z.object({
 				name: ServerMediaValidation.name,
 				artist: ServerMusicValidation.artist,
-				overview: ServerMusicValidation.overview,
 				status: ServerMediaValidation.status,
 				rating: ServerMediaValidation.rating,
 				note: ServerMediaValidation.note,
@@ -45,7 +44,6 @@ export default router({
 							},
 						},
 						artist: input.artist,
-						overview: input.overview,
 					},
 					include: {
 						media: true,
@@ -94,7 +92,6 @@ export default router({
 							},
 						},
 						artist: mainArtist?.slice(0, MUSIC_ARTIST_MAX_LENGTH) ?? null,
-						overview: null,
 					},
 					include: {
 						media: true,
@@ -124,7 +121,6 @@ export default router({
 				id: ServerMusicValidation.id,
 				name: ServerMediaValidation.name.optional(),
 				artist: ServerMusicValidation.artist.optional(),
-				overview: ServerMusicValidation.overview.optional(),
 				status: ServerMediaValidation.status.optional(),
 				rating: ServerMediaValidation.rating.optional(),
 				note: ServerMediaValidation.note.optional(),
@@ -138,7 +134,6 @@ export default router({
 				name = Prisma.skip,
 				rating = Prisma.skip,
 				artist = Prisma.skip,
-				overview = Prisma.skip,
 				note = Prisma.skip,
 				status = Prisma.skip,
 			} = input;
@@ -162,7 +157,6 @@ export default router({
 								},
 							},
 							artist,
-							overview,
 						},
 						include: {
 							media: true,
@@ -272,12 +266,6 @@ export default router({
 								},
 								{
 									artist: {
-										contains: input.search,
-										mode: "insensitive",
-									},
-								},
-								{
-									overview: {
 										contains: input.search,
 										mode: "insensitive",
 									},

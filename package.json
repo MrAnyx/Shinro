@@ -12,6 +12,7 @@
 		"preview": "nuxi preview",
 		"prepare": "nuxi prepare",
 		"typecheck": "nuxi typecheck",
+		"validate": "pnpm prepare && pnpm typecheck",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
 		"fmt": "oxfmt --check",

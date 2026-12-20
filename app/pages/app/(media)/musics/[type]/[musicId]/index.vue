@@ -106,20 +106,13 @@
 				</template>
 			</div>
 
-			<!-- Overview -->
-			<DetailsOverview
-				:loading="isFetchingDetails"
-				:overview="musicDetails?.music?.overview ?? undefined"
-				v-if="isInternal"
-			/>
-
 			<!-- Note -->
 			<DetailsPersonalNote
 				:description="musicDetails?.music?.media.note ?? undefined"
 				v-if="musicDetails?.music?.media.note && !isFetchingDetails"
 			/>
 
-			<UTabs :items="tabs" variant="link">
+			<UTabs :items="tabs" variant="link" v-if="isExternal">
 				<template #tracks>
 					<!-- Tracks -->
 					<MusicTrackList :tracks="musicDetails?.tracks" :loading="isFetchingDetails" />

@@ -27,6 +27,7 @@ pnpm build           # production build
 pnpm lint            # oxlint            (pnpm lint:fix to autofix)
 pnpm fmt             # oxfmt --check     (pnpm fmt:fix to write)
 pnpm typecheck       # nuxi typecheck (vue-tsc)
+pnpm validate        # nuxi prepare, then typecheck (refreshes .nuxt types first)
 pnpm db:generate     # regenerate Prisma client into lib/prisma/ after schema changes
 pnpm db:migrate      # prisma migrate dev (create/apply a development migration)
 ```
