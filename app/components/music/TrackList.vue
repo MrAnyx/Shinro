@@ -5,7 +5,7 @@
 				<UEmpty title="No track found" variant="naked" icon="i-lucide-ban" />
 			</template>
 			<template #explicit-cell="{ row }">
-				<AdultBadge v-if="row.original.explicit" adult />
+				<AdultBadge :adult="row.original.explicit ?? undefined" />
 			</template>
 		</UTable>
 	</UCard>
