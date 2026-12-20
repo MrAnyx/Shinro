@@ -99,13 +99,13 @@ const columns: TableColumn<Music>[] = [
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 	{
-		id: "createdAt",
-		header: "Created At",
+		id: "rating",
+		header: "Rating",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 	{
-		id: "rating",
-		header: "Rating",
+		id: "createdAt",
+		header: "Created At",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 	{
