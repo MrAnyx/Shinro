@@ -120,75 +120,6 @@
 					</UTable>
 				</UCard>
 			</div>
-
-			<template v-if="!loadingCollections">
-				<div class="flex flex-col gap-y-3" v-for="collection in favoriteCollections">
-					<div class="flex items-center gap-x-2">
-						<UIcon name="i-lucide-folder" class="w-5 h-5" />
-						<h2 class="text-xl">{{ collection.name }}</h2>
-					</div>
-					<UCard :ui="{ body: 'p-0!' }">
-						<UTable
-							:columns="favoriteCollectionColumns"
-							:data="collection.medias"
-							:ui="{ tbody: '[&>tr]:h-[123px]' }"
-							@select="(_e, row) => onMediaSelect(row.original.media)"
-						>
-							<template #empty>
-								<UEmpty
-									title="No media found"
-									description="Add your first media in this collection to see them"
-									variant="naked"
-									icon="i-lucide-ban"
-								></UEmpty>
-							</template>
-							<template #image-cell="{ row }">
-								<MusicImage
-									v-if="row.original.media.type === MediaType.MUSIC"
-									:width="60"
-									class="rounded-sm"
-									:src="row.original.media.imagePath"
-								/>
-								<PosterImage
-									v-else
-									:width="60"
-									class="rounded-sm"
-									:src="row.original.media.imagePath"
-								/>
-							</template>
-							<template #type-cell="{ row }">
-								<UBadge variant="subtle" color="neutral" :label="capitalize(row.original.media.type)" />
-							</template>
-							<template #status-cell="{ row }">
-								<StatusBadge :type="row.original.media.type" :status="row.original.media.status" />
-							</template>
-							<template #rating-cell="{ row }">
-								<VoteBadge :score="row.original.media.rating ?? undefined" />
-							</template>
-							<template #createdAt-cell="{ row }">
-								<NuxtTime
-									:datetime="row.original.media.createdAt"
-									year="numeric"
-									month="short"
-									day="numeric"
-									hour="2-digit"
-									minute="2-digit"
-								/>
-							</template>
-							<template #addedAt-cell="{ row }">
-								<NuxtTime
-									:datetime="row.original.addedAt"
-									year="numeric"
-									month="short"
-									day="numeric"
-									hour="2-digit"
-									minute="2-digit"
-								/>
-							</template>
-						</UTable>
-					</UCard>
-				</div>
-			</template>
 		</template>
 	</UDashboardPanel>
 </template>
@@ -215,10 +146,6 @@ const recentMedias = computed(() => recentData.value?.results.slice(0, 5) ?? [])
 
 const { data: recentData, pending: loadingRecent } = useClientAsyncData(() =>
 	trpc.media.getAll.query({ orderBy: [{ sort: "createdAt", order: "desc" }] }),
-);
-
-const { data: favoriteCollections, pending: loadingCollections } = useClientAsyncData(() =>
-	trpc.collection.getFavoritesWithMedias.query(),
 );
 
 const recentMediasColumns: TableColumn<Media>[] = [
@@ -276,42 +203,4 @@ const onMediaSelect = async (media: Media) => {
 			break;
 	}
 };
-
-const favoriteCollectionColumns: TableColumn<CollectionMediaWithMedia>[] = [
-	{
-		id: "image",
-		meta: { class: { td: "w-[60px]" } },
-	},
-	{
-		id: "name",
-		header: "Name",
-		cell: ({ row }) => row.original.media.name,
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
-	},
-	{
-		id: "type",
-		header: "Type",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "status",
-		header: "Status",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "rating",
-		header: "Rating",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "createdAt",
-		header: "Created At",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "addedAt",
-		header: "Added At",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-];
 </script>

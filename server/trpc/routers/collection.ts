@@ -116,30 +116,6 @@ export default router({
 		}),
 
 	/**
-	 * Get all the favorite collections for the authenticated user, including their medias.
-	 */
-	getFavoritesWithMedias: protectedProcedure
-		.input(z.void())
-		.output(z.array(CollectionWithMediasSchema))
-		.query(async ({ ctx }) => {
-			return await prisma.collection.findMany({
-				where: {
-					ownerId: ctx.user.id,
-					favorite: true,
-				},
-				orderBy: [{ name: "asc" }, { createdAt: "desc" }],
-				include: {
-					medias: {
-						orderBy: [{ addedAt: "desc" }],
-						include: {
-							media: true,
-						},
-					},
-				},
-			});
-		}),
-
-	/**
 	 * Get all the collections for the authenticated user, with pagination, search and sorting.
 	 * If the force flag is set to true, all the collections will be returned without pagination.
 	 */

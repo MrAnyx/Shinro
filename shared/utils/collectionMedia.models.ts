@@ -11,7 +11,3 @@ export const CollectionMediaSchema = BaseCollectionMediaSchema.extend({});
 export const CollectionMediaWithCollectionSchema = BaseCollectionMediaSchema.extend({
 	collection: z.lazy(() => BaseCollectionSchema),
 });
-
-export const CollectionMediaWithMediaSchema = BaseCollectionMediaSchema.extend({
-	media: z.lazy(() => BaseMediaSchema),
-});
