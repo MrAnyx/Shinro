@@ -11,7 +11,9 @@ const SPOTIFY_ALBUM_SIZES = [
 ];
 
 export default defineProvider<{ baseURL?: string }>({
-	getImage(src, { modifiers, baseURL = "" }) {
+	getImage(rawSrc, { modifiers, baseURL = "" }) {
+		// Nuxt Image prepends a leading slash to relative sources
+		const src = rawSrc.replace(/^\/+/, "");
 		let id = src;
 
 		const requestedWidth = parseInt(String(modifiers?.width), 10);
