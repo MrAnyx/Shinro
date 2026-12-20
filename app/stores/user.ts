@@ -3,6 +3,7 @@ import { Role } from "#prisma/enums";
 export const useUserStore = defineStore("user", {
 	state: () => ({
 		user: null as User | null,
+		adminSetupPending: false,
 	}),
 	getters: {
 		isAuthenticated: (state) => !!state.user,
@@ -56,6 +57,7 @@ export const useUserStore = defineStore("user", {
 				logger.withTag("auth").info("Signed out");
 			} finally {
 				this.user = null;
+				this.adminSetupPending = false;
 				clearNuxtData();
 			}
 		},
@@ -99,6 +101,19 @@ export const useUserStore = defineStore("user", {
 			const trpc = useTrpc();
 
 			this.user = await trpc.user.claimAdmin.mutate(payload);
+			this.adminSetupPending = false;
+		},
+
+		async initialize() {
+			if (!this.isUser) {
+				this.adminSetupPending = false;
+				return;
+			}
+
+			const trpc = useTrpc();
+
+			const { pending } = await trpc.user.adminSetupStatus.query();
+			this.adminSetupPending = pending;
 		},
 	},
 });

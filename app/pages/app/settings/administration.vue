@@ -11,7 +11,7 @@
 					class="self-end"
 					color="warning"
 					variant="subtle"
-					:loading="isLoadingCache"
+					:loading="isClearingCache"
 					@click="clearCache"
 				/>
 			</SettingsParameterItem>
@@ -24,17 +24,5 @@ definePageMeta({
 	middleware: ["admin"],
 });
 
-const { openConfirmationModal } = useConfirmation();
-const toast = useStatusToast();
-const trpc = useTrpc();
-
-const _clearCache = async () => {
-	const result = await openConfirmationModal(() => trpc.cache.clear.mutate(), { color: "warning" });
-
-	if (result) {
-		toast.success({ description: "Cache has been cleared" });
-	}
-};
-
-const { loading: isLoadingCache, execute: clearCache } = useLoadingWrapper(_clearCache);
+const { clearCache, isClearingCache } = useClearCache();
 </script>

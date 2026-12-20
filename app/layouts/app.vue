@@ -64,14 +64,22 @@
 			</template>
 		</UDashboardSidebar>
 
-		<UDashboardSearch :groups="[{ id: 'test', items: commandItems, label: 'test' }]" />
+		<UDashboardSearch :groups="commandGroups" />
 
 		<slot />
 	</UDashboardGroup>
 </template>
 
 <script setup lang="ts">
-import type { NavigationMenuItem, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
+import type { NavigationMenuItem, CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
+
+import {
+	LazyShortcutsModal,
+	LazyCollectionFormModal,
+	LazyMovieFormModal,
+	LazySerieFormModal,
+	LazyMusicFormModal,
+} from "#components";
 
 const initializationStore = useInitializationStore();
 const collectionStore = useCollectionStore();
@@ -81,17 +89,169 @@ const musicStore = useMusicStore();
 const userStore = useUserStore();
 const mediaStore = useMediaStore();
 const config = useRuntimeConfig().public;
+const { clearCache } = useClearCache();
+const overlay = useOverlay();
+const shortcutsModal = overlay.create(LazyShortcutsModal);
+const collectionFormModal = overlay.create(LazyCollectionFormModal);
+const movieFormModal = overlay.create(LazyMovieFormModal);
+const serieFormModal = overlay.create(LazySerieFormModal);
+const musicFormModal = overlay.create(LazyMusicFormModal);
 
 onMounted(async () => {
 	await initializationStore.initialize();
 });
 
-const commandItems: CommandPaletteItem[] = [
+const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
 	{
-		description: "hello world",
-		label: "Hello World",
+		id: "navigation",
+		label: "Navigation",
+		items: withoutFalse([
+			{ label: "Overview", icon: "i-lucide-home", kbds: ["g", "o"], onSelect: () => navigateTo("/app") },
+			{
+				label: "Collections",
+				icon: "i-lucide-folder",
+				kbds: ["g", "c"],
+				onSelect: () => navigateTo("/app/collections"),
+			},
+			config.enableMovies && {
+				label: "Movies",
+				icon: "i-lucide-clapperboard",
+				kbds: ["g", "m"],
+				onSelect: () => navigateTo("/app/movies"),
+			},
+			config.enableSeries && {
+				label: "Series",
+				icon: "i-lucide-tv-minimal-play",
+				kbds: ["g", "s"],
+				onSelect: () => navigateTo("/app/series"),
+			},
+			config.enableMusics && {
+				label: "Music",
+				icon: "i-lucide-music",
+				kbds: ["g", "u"],
+				onSelect: () => navigateTo("/app/musics"),
+			},
+			{
+				label: "Settings",
+				icon: "i-lucide-settings",
+				children: withoutFalse([
+					{
+						label: "Profile",
+						icon: "i-lucide-user",
+						kbds: ["g", "p"],
+						onSelect: () => navigateTo("/app/settings/profile"),
+					},
+					{
+						label: "Security",
+						icon: "i-lucide-shield",
+						onSelect: () => navigateTo("/app/settings/security"),
+					},
+					{
+						label: "Appearance",
+						icon: "i-lucide-palette",
+						onSelect: () => navigateTo("/app/settings/appearance"),
+					},
+					userStore.isAdmin && {
+						label: "Administration",
+						icon: "i-lucide-shield-check",
+						onSelect: () => navigateTo("/app/settings/administration"),
+					},
+				]),
+			},
+		]),
 	},
-];
+]);
+
+const flattenItems = (items: CommandPaletteItem[]): CommandPaletteItem[] =>
+	items.flatMap((item) => [item, ...flattenItems(item.children ?? [])]);
+
+const shortcuts = computed(() => [
+	{ label: "Open command palette", kbds: ["meta", "k"] },
+	...flattenItems(navigationGroups.value.flatMap((group) => group.items ?? []))
+		.filter((item) => item.kbds?.length)
+		.map((item) => ({ label: `Go to ${item.label}`, kbds: item.kbds as string[] })),
+]);
+
+defineShortcuts(computed(() => extractShortcuts(navigationGroups.value, "-")));
+
+const commandGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
+	[
+		...navigationGroups.value,
+		{
+			id: "create",
+			label: "Create",
+			items: withoutFalse([
+				{ label: "New collection", icon: "i-lucide-folder-plus", onSelect: () => collectionFormModal.open() },
+				config.enableMovies && {
+					label: "New movie",
+					icon: "i-lucide-clapperboard",
+					onSelect: () => movieFormModal.open(),
+				},
+				config.enableSeries && {
+					label: "New series",
+					icon: "i-lucide-tv-minimal-play",
+					onSelect: () => serieFormModal.open(),
+				},
+				config.enableMusics && {
+					label: "New music",
+					icon: "i-lucide-music",
+					onSelect: () => musicFormModal.open(),
+				},
+			]),
+		},
+		{
+			id: "account",
+			label: "Account",
+			items: withoutFalse([
+				userStore.isUser &&
+					userStore.adminSetupPending && {
+						label: "Become administrator",
+						description: "Redeem the setup token from the server logs",
+						icon: "i-lucide-key-round",
+						onSelect: () => navigateTo("/app/settings/profile"),
+					},
+				{
+					label: "Sign out",
+					icon: "i-lucide-log-out",
+					async onSelect() {
+						await userStore.logout();
+						await navigateTo("/");
+					},
+				},
+			]),
+		},
+		{
+			id: "admin",
+			label: "Administration",
+			items: withoutFalse([
+				userStore.isAdmin && { label: "Clear cache", icon: "i-lucide-refresh-cw", onSelect: clearCache },
+			]),
+		},
+		{
+			id: "help",
+			label: "Help",
+			items: [
+				{
+					label: "Keyboard shortcuts",
+					icon: "i-lucide-keyboard",
+					onSelect: () => shortcutsModal.open({ shortcuts: shortcuts.value }),
+				},
+				{
+					label: "GitHub repository",
+					icon: "i-lucide-github",
+					to: "https://github.com/MrAnyx/Shinro",
+					target: "_blank",
+				},
+				{
+					label: "Report an issue",
+					icon: "i-lucide-bug",
+					to: "https://github.com/MrAnyx/Shinro/issues/new",
+					target: "_blank",
+				},
+			],
+		},
+	].filter((group) => group.items?.length),
+);
 
 const dashboardItems = computed<NavigationMenuItem[]>(() => [
 	{
