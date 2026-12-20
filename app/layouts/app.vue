@@ -82,6 +82,7 @@ import {
 	LazyMusicFormModal,
 } from "#components";
 
+// Stores and composables
 const initializationStore = useInitializationStore();
 const collectionStore = useCollectionStore();
 const movieStore = useMovieStore();
@@ -102,6 +103,7 @@ onMounted(async () => {
 	await initializationStore.initialize();
 });
 
+// Offline notification
 const OFFLINE_TOAST_ID = "offline";
 const isOnline = useOnline();
 const toast = useToast();
@@ -125,6 +127,7 @@ watch(
 	{ immediate: true },
 );
 
+// Command palette: "Navigation" parent (also registers go-to shortcuts)
 const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
 	{
 		id: "navigation",
@@ -170,6 +173,7 @@ const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() 
 	},
 ]);
 
+// Command palette: "Create" parent (opens the creation modals)
 const createGroup = computed<CommandPaletteGroup<CommandPaletteItem>>(() => ({
 	id: "create",
 	items: [
@@ -206,6 +210,7 @@ const createGroup = computed<CommandPaletteGroup<CommandPaletteItem>>(() => ({
 	],
 }));
 
+// Keyboard shortcuts (modal list and global registration)
 const flattenItems = (items: CommandPaletteItem[]): CommandPaletteItem[] =>
 	items.flatMap((item) => [item, ...flattenItems(item.children ?? [])]);
 
@@ -227,6 +232,7 @@ defineShortcuts(
 	})),
 );
 
+// Command palette: all groups shown in the search dialog
 const commandGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
 	[
 		...navigationGroups.value,
@@ -285,6 +291,7 @@ const commandGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
 	].filter((group) => group.items?.length),
 );
 
+// Sidebar menus
 const dashboardItems = computed<NavigationMenuItem[]>(() => [
 	{
 		label: "Dashboard",
@@ -364,6 +371,7 @@ const sidebarSecondaryItems: NavigationMenuItem[] = [
 	},
 ];
 
+// Sidebar footer user menu
 const userDropdown = computed<DropdownMenuItem[][]>(() => [
 	[
 		{
