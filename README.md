@@ -23,11 +23,11 @@ Books and games are not implemented yet.
 
 ## Screenshots
 
-![Dashboard](assets/dashboard.png)
+![Dashboard](public/images/dashboard.png)
 
-![Movies search](assets/movies-search.png)
+![Movies search](public/images/movies-search.png)
 
-![Movie details](assets/movie-details.png)
+![Movie details](public/images/movie-details.png)
 
 ## Tech Stack
 

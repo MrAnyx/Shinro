@@ -10,7 +10,11 @@
 			</span>
 		</template>
 
-		<ImagePlaceholder />
+		<NuxtImg
+			src="/images/dashboard.png"
+			alt="Shinro dashboard"
+			class="w-full rounded-lg border border-default shadow-2xl"
+		/>
 	</UPageHero>
 
 	<UPageSection
@@ -19,7 +23,11 @@
 		orientation="horizontal"
 		:features="features[0]"
 	>
-		<ImagePlaceholder />
+		<NuxtImg
+			src="/images/movies-search.png"
+			alt="Movie search"
+			class="w-full rounded-lg border border-default shadow-2xl"
+		/>
 	</UPageSection>
 
 	<UPageSection
@@ -29,7 +37,11 @@
 		reverse
 		:features="features[1]"
 	>
-		<ImagePlaceholder />
+		<NuxtImg
+			src="/images/movie-details.png"
+			alt="Movie details"
+			class="w-full rounded-lg border border-default shadow-2xl"
+		/>
 	</UPageSection>
 
 	<UPageSection>
