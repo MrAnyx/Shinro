@@ -21,8 +21,7 @@ Update all of these in one change:
 1. `runtimeConfig` in `nuxt.config.ts`.
 2. `.env.example` (safe local defaults, no real credentials).
 3. The variable table in `README.md`.
-4. The environment list and startup checks in `RELEASE_CHECKLIST.md` (missing, mistyped, and valid values).
-5. `server/plugins/featureConfig.ts` if it is conditionally required.
+4. `server/plugins/featureConfig.ts` if it is conditionally required.
 
 ## Adding a feature flag
 

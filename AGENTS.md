@@ -33,7 +33,7 @@ pnpm db:migrate      # prisma migrate dev (create/apply a development migration)
 ```
 
 - CI (`.github/workflows/ci.yaml`) runs `db:generate`, `lint`, `fmt`, then `typecheck`. The husky pre-commit hook runs `lint-staged` (oxlint, then oxfmt in write mode, on staged files only; config in `package.json`), and the pre-push hook runs `pnpm typecheck`.
-- There is no automated test suite and no single-test command. Validate changes with lint, fmt, and typecheck (narrowest first, then broaden) and the manual checks in `RELEASE_CHECKLIST.md`.
+- There is no automated test suite and no single-test command. Validate changes with lint, fmt, and typecheck (narrowest first, then broaden).
 - For schema changes, run `pnpm db:migrate` and `pnpm db:generate`, review the generated migration, and test it against a disposable database before release validation.
 
 ## Architecture
@@ -56,18 +56,13 @@ All configuration is a Zod schema in `runtimeConfig` (`nuxt.config.ts`), validat
 
 For a matching task, read the skill's `SKILL.md` first and follow it. Skills live in `.agents/skills/`.
 
-| Skill                      | Use when                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `shinro-trpc-router`       | Adding or changing tRPC procedures, Zod validation layers, caching, or TMDb/Spotify calls. |
-| `shinro-prisma-migration`  | Changing the Prisma schema, creating or reviewing migrations, or regenerating the client.  |
-| `shinro-env-config`        | Adding or changing environment variables, runtime config, or public feature flags.         |
-| `shinro-frontend`          | Changing pages, components, composables, stores, or client data fetching under `app/`.     |
-| `shinro-release-checklist` | Updating `RELEASE_CHECKLIST.md` for any feature, fix, or improvement.                      |
-| `nuxt-ui`                  | Building or theming interfaces with Nuxt UI components, forms, and layouts.                |
-
-## Release Checklist Rule
-
-Every feature or improvement updates `RELEASE_CHECKLIST.md` with explicit, testable checks in the same change (see `shinro-release-checklist`). The work is not complete until the checklist is updated and the affected checks are validated.
+| Skill                     | Use when                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `shinro-trpc-router`      | Adding or changing tRPC procedures, Zod validation layers, caching, or TMDb/Spotify calls. |
+| `shinro-prisma-migration` | Changing the Prisma schema, creating or reviewing migrations, or regenerating the client.  |
+| `shinro-env-config`       | Adding or changing environment variables, runtime config, or public feature flags.         |
+| `shinro-frontend`         | Changing pages, components, composables, stores, or client data fetching under `app/`.     |
+| `nuxt-ui`                 | Building or theming interfaces with Nuxt UI components, forms, and layouts.                |
 
 ## Code Style
 

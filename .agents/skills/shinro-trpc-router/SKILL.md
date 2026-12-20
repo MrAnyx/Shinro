@@ -39,4 +39,4 @@ Stores in `app/stores/` type procedure input and output with `TRPCProcedureInput
 
 ## Before finishing
 
-Read `review.md` first and do not copy flagged patterns. Run `pnpm lint`, `pnpm fmt`, `pnpm typecheck`. Update `RELEASE_CHECKLIST.md` (see the `shinro-release-checklist` skill).
+Read `review.md` first and do not copy flagged patterns. Run `pnpm lint`, `pnpm fmt`, `pnpm typecheck`.

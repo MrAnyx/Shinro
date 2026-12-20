@@ -95,7 +95,7 @@ The application is available at http://localhost:3000. On first start with no ad
 
 ## Contributing
 
-Contributions are welcome. Fork the repository, create a branch, make a focused change, make sure `pnpm lint`, `pnpm fmt`, and `pnpm typecheck` pass, then open a pull request with a clear description. Contributor and AI agent guidance is in [AGENTS.md](AGENTS.md); manual release validation is in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+Contributions are welcome. Fork the repository, create a branch, make a focused change, make sure `pnpm lint`, `pnpm fmt`, and `pnpm typecheck` pass, then open a pull request with a clear description. Contributor and AI agent guidance is in [AGENTS.md](AGENTS.md).
 
 ## License
 

@@ -19,7 +19,6 @@ description: Change the Prisma schema, create or review migrations, or regenerat
 3. Review the generated SQL in `server/prisma/migrations/`. Flag any destructive statement (drops, type changes, data loss) and make data-preserving steps explicit.
 4. Apply it to a copy of representative prior-release data and run the smoke checks.
 5. Run `pnpm lint`, `pnpm fmt`, `pnpm typecheck`.
-6. Add a migration check to `RELEASE_CHECKLIST.md` section "Verify Migration And Recovery" naming the migration folder and the expected result.
 
 ## Rules
 
