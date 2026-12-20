@@ -23,11 +23,20 @@ Books and games are not implemented yet.
 
 ## Screenshots
 
-![Dashboard](public/images/dashboard.png)
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="public/images/dashboard-dark.png" />
+	<img src="public/images/dashboard-light.png" alt="Dashboard" />
+</picture>
 
-![Movies search](public/images/movies-search.png)
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="public/images/movies-search-dark.png" />
+	<img src="public/images/movies-search-light.png" alt="Movies search" />
+</picture>
 
-![Movie details](public/images/movie-details.png)
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="public/images/movie-details-dark.png" />
+	<img src="public/images/movie-details-light.png" alt="Movie details" />
+</picture>
 
 ## Tech Stack
 

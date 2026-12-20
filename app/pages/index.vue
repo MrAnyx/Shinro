@@ -11,9 +11,14 @@
 		</template>
 
 		<NuxtImg
-			src="/images/dashboard.png"
+			src="/images/dashboard-light.png"
 			alt="Shinro dashboard"
-			class="w-full rounded-lg border border-default shadow-2xl"
+			class="w-full rounded-lg border border-default shadow-2xl dark:hidden"
+		/>
+		<NuxtImg
+			src="/images/dashboard-dark.png"
+			alt="Shinro dashboard"
+			class="hidden w-full rounded-lg border border-default shadow-2xl dark:block"
 		/>
 	</UPageHero>
 
@@ -24,9 +29,14 @@
 		:features="features[0]"
 	>
 		<NuxtImg
-			src="/images/movies-search.png"
+			src="/images/movies-search-light.png"
 			alt="Movie search"
-			class="w-full rounded-lg border border-default shadow-2xl"
+			class="w-full rounded-lg border border-default shadow-2xl dark:hidden"
+		/>
+		<NuxtImg
+			src="/images/movies-search-dark.png"
+			alt="Movie search"
+			class="hidden w-full rounded-lg border border-default shadow-2xl dark:block"
 		/>
 	</UPageSection>
 
@@ -38,9 +48,14 @@
 		:features="features[1]"
 	>
 		<NuxtImg
-			src="/images/movie-details.png"
+			src="/images/movie-details-light.png"
 			alt="Movie details"
-			class="w-full rounded-lg border border-default shadow-2xl"
+			class="w-full rounded-lg border border-default shadow-2xl dark:hidden"
+		/>
+		<NuxtImg
+			src="/images/movie-details-dark.png"
+			alt="Movie details"
+			class="hidden w-full rounded-lg border border-default shadow-2xl dark:block"
 		/>
 	</UPageSection>
 
