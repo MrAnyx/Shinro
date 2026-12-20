@@ -115,6 +115,14 @@
 			<UTabs :items="tabs" variant="link" v-if="isExternal">
 				<template #tracks>
 					<!-- Tracks -->
+					<UAlert
+						v-if="!isFetchingDetails && (musicDetails?.details?.total_tracks ?? 0) > 50"
+						color="warning"
+						variant="subtle"
+						icon="i-lucide-info"
+						title="Only the first 50 tracks are displayed"
+						class="mb-4"
+					/>
 					<MusicTrackList :tracks="musicDetails?.tracks" :loading="isFetchingDetails" />
 				</template>
 				<template #artists>
