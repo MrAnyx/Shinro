@@ -115,15 +115,16 @@
 			<UTabs :items="tabs" variant="link" v-if="isExternal">
 				<template #tracks>
 					<!-- Tracks -->
-					<UAlert
-						v-if="!isFetchingDetails && (musicDetails?.details?.total_tracks ?? 0) > 50"
-						color="warning"
-						variant="subtle"
-						icon="i-lucide-info"
-						title="Only the first 50 tracks are displayed"
-						class="mb-4"
-					/>
 					<MusicTrackList :tracks="musicDetails?.tracks" :loading="isFetchingDetails" />
+					<div v-if="hasMoreTracks" class="mt-4 flex justify-center">
+						<UButton
+							label="Load more tracks"
+							icon="i-lucide-chevrons-down"
+							variant="subtle"
+							:loading="isLoadingMoreTracks"
+							v-on:click="loadMoreTracks"
+						/>
+					</div>
 				</template>
 				<template #artists>
 					<!-- Artists -->
@@ -232,6 +233,26 @@ const rating = computed({
 
 const isInMyList = computed(() => !!musicDetails.value?.music);
 const userMusicId = computed(() => musicDetails.value?.music?.id);
+
+// Spotify paginates tracks: the first page comes with the details, the next ones are loaded on demand
+const hasMoreTracks = computed(
+	() =>
+		!isFetchingDetails.value &&
+		(musicDetails.value?.tracks.length ?? 0) < (musicDetails.value?.details?.total_tracks ?? 0),
+);
+const { loading: isLoadingMoreTracks, execute: loadMoreTracks } = useLoadingWrapper(() =>
+	toast.withErrorToast(async () => {
+		if (!musicDetails.value) {
+			return;
+		}
+
+		const more = await trpc.music.getExternalTracks.query({
+			externalMusicId: routeMusicId.value,
+			offset: musicDetails.value.tracks.length,
+		});
+		musicDetails.value = { ...musicDetails.value, tracks: [...musicDetails.value.tracks, ...more] };
+	}),
+);
 
 // Derived UI state: the tracks and artists tabs are only shown for external musics
 const tabs = computed<TabsItem[]>(() =>

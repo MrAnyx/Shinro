@@ -10,6 +10,19 @@ const SPOTIFY_MAX_TRACKS = 50;
 // Spotify accepts at most 50 artist ids per request
 const SPOTIFY_MAX_ARTISTS = 50;
 
+const formatSpotifyTracks = (items: z.infer<typeof SpotifyMusicTracksResponseSchema>["items"]) =>
+	items
+		?.filter((x) => !!x)
+		.map((x) => ({
+			id: x.id,
+			name: x.name,
+			track_number: x.track_number,
+			disc_number: x.disc_number,
+			duration_ms: x.duration_ms,
+			explicit: x.explicit,
+			artists: getSpotifyArtistNames(x.artists),
+		})) ?? [];
+
 export default router({
 	/**
 	 * Create a new music for the authenticated user. The music will be created with a media of type MUSIC.
@@ -406,6 +419,32 @@ export default router({
 		}),
 
 	/**
+	 * Get a page of tracks of an external music from Spotify.
+	 */
+	getExternalTracks: protectedProcedure
+		.use(musicFeatureMiddleware)
+		.input(
+			z.object({
+				externalMusicId: ServerSpotifyMusicValidation.id,
+				offset: z.number().int().min(0).max(10_000),
+			}),
+		)
+		.output(z.array(SpotifyMusicTrackSchema))
+		.query(async ({ input }) => {
+			const response = await useCache(`spotify:music:${input.externalMusicId}:tracks:${input.offset}`, () =>
+				spotify(`/albums/${encodeURIComponent(input.externalMusicId)}/tracks`, {
+					schema: SpotifyMusicTracksResponseSchema,
+					query: {
+						limit: SPOTIFY_MAX_TRACKS,
+						offset: input.offset,
+					},
+				}),
+			);
+
+			return formatSpotifyTracks(response.items);
+		}),
+
+	/**
 	 * Get the details of an external music from Spotify, along with the user's music if it is in their list.
 	 */
 	getExternalDetails: protectedProcedure
@@ -447,18 +486,7 @@ export default router({
 			]);
 
 			// Compute the details and tracks responses to filter and format the properties
-			const tracks =
-				tracksResponse.items
-					?.filter((x) => !!x)
-					.map((x) => ({
-						id: x.id,
-						name: x.name,
-						track_number: x.track_number,
-						disc_number: x.disc_number,
-						duration_ms: x.duration_ms,
-						explicit: x.explicit,
-						artists: getSpotifyArtistNames(x.artists),
-					})) ?? [];
+			const tracks = formatSpotifyTracks(tracksResponse.items);
 			const details = {
 				id: detailsResponse.id,
 				name: detailsResponse.name,
