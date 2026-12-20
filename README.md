@@ -21,6 +21,14 @@ Shinro is a self-hosted personal media organizer. Track movies, series, and musi
 
 Books and games are not implemented yet.
 
+## Screenshots
+
+![Dashboard](assets/dashboard.png)
+
+![Movies search](assets/movies-search.png)
+
+![Movie details](assets/movie-details.png)
+
 ## Tech Stack
 
 Nuxt 4 (client-rendered SPA), Vue 3, TypeScript, Nuxt UI, Tailwind CSS 4, Pinia, tRPC, Zod, Prisma, PostgreSQL, and Redis.
