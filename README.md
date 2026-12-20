@@ -1,39 +1,29 @@
 # Shinro
 
-Shinro is a modern personal media organization app built with Nuxt, TypeScript, tRPC, Prisma, and PostgreSQL. It helps users keep track of movies, collections, and their own viewing habits in a clean and intuitive experience.
+Shinro is a self-hosted personal media organizer. Track movies, series, and music, group them into collections, and keep your own status, rating, and notes for each item.
 
-## Project Overview
+## Features
 
-Shinro was created as a personal project to make media management more intentional and enjoyable. Instead of relying on scattered lists and fragmented tools, it brings everything into one place so users can organize what they want to watch, what they have watched, and what they want to keep close at hand.
+- Search and add movies and series through TMDb, and music through Spotify
+- Add media manually when it is not found online
+- Organize media into custom and favorite collections
+- Track status, rating, and notes per item
+- Multi-user accounts with an admin role and optional open registration
+- Each media type can be turned on or off per instance
 
-### What the app offers
-
-- Manage personal movie collections
-- Create and organize custom collections
-- Search and discover movies and series through TMDb integration
-- Keep a structured and accessible personal library
-- Enjoy a fast, modern experience powered by Nuxt and tRPC
+Books and games are not implemented yet.
 
 ## Tech Stack
 
-- Nuxt 4
-- Vue 3
-- TypeScript
-- tRPC
-- Prisma ORM
-- PostgreSQL
-- Tailwind CSS
-- Zod validation
+Nuxt 4 (client-rendered SPA), Vue 3, TypeScript, Nuxt UI, Tailwind CSS 4, Pinia, tRPC, Zod, Prisma, PostgreSQL, and Redis.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
 - Node.js
 - pnpm
-- PostgreSQL
+- PostgreSQL and Redis (`docker-compose.yaml` provides both for local development)
 
 ### Installation
 
@@ -62,12 +52,12 @@ The database and Redis examples match the services in `docker-compose.yaml`. The
 | `NUXT_TMDB_TOKEN`                | If TMDb   | None                      | TMDb API Read Access Token (v4 bearer token). This is not the v3 API key. Required when movies or series are enabled.                    |
 | `NUXT_TMDB_LANGUAGE`             | If TMDb   | `en-US`                   | TMDb response language in ISO 639-1 form, optionally followed by an ISO 3166-1 region, such as `en-US` or `fr-FR`.                       |
 | `NUXT_TMDB_INCLUDE_NSFW`         | If TMDb   | `false`                   | Controls adult results from TMDb. Use `true` or `false`.                                                                                 |
-| `NUXT_SPOTIFY_CLIENT_ID`         | If musics | None                      | Spotify client ID. Spotify is not currently exposed in the app.                                                                          |
+| `NUXT_SPOTIFY_CLIENT_ID`         | If musics | None                      | Spotify client ID. Required when music is enabled.                                                                                       |
 | `NUXT_SPOTIFY_CLIENT_SECRET`     | If musics | None                      | Spotify client secret. Keep it private and do not commit it.                                                                             |
 | `NUXT_PUBLIC_ALLOW_REGISTRATION` | Yes       | `false`                   | Allows visitors to create accounts. Use `true` or `false`; the value is public in the client bundle.                                     |
 | `NUXT_PUBLIC_ENABLE_MOVIES`      | Yes       | `true`                    | Enables movie navigation and routes. Use `true` or `false`; the value is public.                                                         |
 | `NUXT_PUBLIC_ENABLE_SERIES`      | Yes       | `false`                   | Enables series navigation and routes. Use `true` or `false`; the value is public.                                                        |
-| `NUXT_PUBLIC_ENABLE_MUSICS`      | Yes       | `false`                   | Enables music navigation. Music pages are not currently implemented. Use `true` or `false`; the value is public.                         |
+| `NUXT_PUBLIC_ENABLE_MUSICS`      | Yes       | `false`                   | Enables music navigation and routes. Use `true` or `false`; the value is public.                                                         |
 | `NUXT_PUBLIC_ENABLE_BOOKS`       | Yes       | `false`                   | Enables books navigation. Books pages are not currently implemented. Use `true` or `false`; the value is public.                         |
 | `NUXT_PUBLIC_ENABLE_GAMES`       | Yes       | `false`                   | Enables games navigation. Games pages are not currently implemented. Use `true` or `false`; the value is public.                         |
 
@@ -75,7 +65,7 @@ Restart the Nuxt process after changing environment values so the server configu
 
 ### Database Setup
 
-Generate Prisma client and apply migrations:
+Generate the Prisma client and apply migrations to a development database:
 
 ```bash
 pnpm db:generate
@@ -88,40 +78,23 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The application will be available at http://localhost:3000.
+The application is available at http://localhost:3000. On first start with no administrator, the server logs a one-time setup token; sign in and redeem it in Settings > Profile to become the first admin.
 
-## Available Scripts
+## Scripts
 
-```bash
-pnpm build
-pnpm dev
-pnpm typecheck
-pnpm lint
-pnpm db:studio
-```
+| Script                        | Purpose                                   |
+| ----------------------------- | ----------------------------------------- |
+| `pnpm dev` / `pnpm build`     | Development server / production build.    |
+| `pnpm lint` / `pnpm lint:fix` | Run oxlint (and autofix).                 |
+| `pnpm fmt` / `pnpm fmt:fix`   | Check / write formatting with oxfmt.      |
+| `pnpm typecheck`              | Type-check the Nuxt app.                  |
+| `pnpm db:generate`            | Regenerate the Prisma client.             |
+| `pnpm db:migrate`             | Create and apply a development migration. |
+| `pnpm db:studio`              | Open Prisma Studio.                       |
 
 ## Contributing
 
-Contributions are welcome.
-
-If you would like to contribute, please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run checks and tests where relevant
-5. Open a pull request with a clear description of your changes
-
-A few good practices:
-
-- Keep commits clear and focused
-- Follow the existing code style
-- Write descriptive PR messages
-- Avoid introducing unnecessary changes
-
-## Project Story
-
-Shinro started as a personal tool for organizing media in a way that feels simple and expressive. Over time, it evolved into a full-stack application that combines a polished frontend experience with a robust backend architecture. The project is designed both as a practical app and as a learning platform for modern full-stack development.
+Contributions are welcome. Fork the repository, create a branch, make a focused change, make sure `pnpm lint`, `pnpm fmt`, and `pnpm typecheck` pass, then open a pull request with a clear description. Contributor and AI agent guidance is in [AGENTS.md](AGENTS.md); manual release validation is in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## License
 

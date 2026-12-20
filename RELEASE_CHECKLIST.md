@@ -17,7 +17,7 @@ Run this checklist from top to bottom against the exact release candidate in a d
 - [ ] Confirm the tested deployment was built from the release candidate commit/tag above.
 - [ ] Confirm staging PostgreSQL is reachable and contains no production personal data.
 - [ ] Confirm staging Redis is reachable and is not shared with production.
-- [ ] Confirm all required environment values are set: `NUXT_DATABASE_URL`, `NUXT_REDIS_URL`, optional `NUXT_COOKIE_SECURE`, optional `NUXT_SESSION_LIFETIME_DAYS`, `NUXT_TMDB_TOKEN`, `NUXT_TMDB_LANGUAGE`, `NUXT_TMDB_INCLUDE_NSFW` (required only when movies or series are enabled), `NUXT_SPOTIFY_CLIENT_ID`, `NUXT_SPOTIFY_CLIENT_SECRET` (required only when musics are enabled), `NUXT_PUBLIC_ALLOW_REGISTRATION`, `NUXT_PUBLIC_ENABLE_MOVIES`, `NUXT_PUBLIC_ENABLE_SERIES`, `NUXT_PUBLIC_ENABLE_MUSICS`, `NUXT_PUBLIC_ENABLE_BOOKS`, and `NUXT_PUBLIC_ENABLE_GAMES`. Legacy unprefixed names (`DATABASE_URL`, `TMDB_TOKEN`, ...) are ignored by the app.
+- [ ] Confirm all required environment values are set (see the README table): `NUXT_DATABASE_URL`, `NUXT_REDIS_URL`, `NUXT_PUBLIC_ALLOW_REGISTRATION`, and the five `NUXT_PUBLIC_ENABLE_*` flags; `NUXT_TMDB_*` only when movies or series are enabled; `NUXT_SPOTIFY_*` only when music is enabled; `NUXT_COOKIE_SECURE` and `NUXT_SESSION_LIFETIME_DAYS` are optional. Unprefixed names (`DATABASE_URL`, `TMDB_TOKEN`, ...) are ignored by the app.
 - [ ] Copy `.env.example` into a disposable configuration file and compare it with the README table. Expected: every supported variable is documented once, including its required/optional status, expected format, and default where applicable.
 - [ ] Set each boolean variable with `true` or `false`, use an ISO 639-1/optional ISO 3166-1 value for `NUXT_TMDB_LANGUAGE` (for example `en-US`), and test startup. Expected: the app accepts the documented formats; no secret or public variable is confused.
 - [ ] Leave optional `NUXT_COOKIE_SECURE` and `NUXT_SESSION_LIFETIME_DAYS` unset, then set them empty, in disposable runs. Expected: cookie security follows the request protocol and the session lifetime uses the documented 10-day default.
@@ -123,9 +123,9 @@ Use only the disposable staging database/accounts.
 - [ ] Send 6 `user.register` requests from one IP within an hour (including rejected ones such as duplicate usernames or disabled registration). Expected: the 6th returns `TOO_MANY_REQUESTS`.
 - [ ] Call `user.verifyPassword` 6 times within 15 minutes from the same session. Expected: the 6th returns `TOO_MANY_REQUESTS`.
 - [ ] Trigger a login limit, then restart the app. Expected: the limit is cleared (counters are in memory only) and the app boots without Redis-related rate-limit errors.
-- [ ] Behind a reverse proxy, note that all clients currently share the proxy IP (until `TRUST_PROXY`, SEC-04). Expected: per-IP limits are reached only under abnormal traffic; record the behaviour in the release notes.
+- [ ] Behind a reverse proxy, note that all clients currently share the proxy IP. Expected: per-IP limits are reached only under abnormal traffic; record the behaviour in the release notes.
 
-**Mandatory stop condition:** the current code in `server/trpc/routers/user.ts` appears to reject a password when `verifyPassword()` returns true, and continue when it returns false. If the correct-password test fails or an incorrect-password test succeeds, mark this section failed and stop release testing for a NO-GO decision until fixed and retested.
+**Stop condition:** if a correct password is rejected or an incorrect password is accepted, mark this section failed and stop release testing (NO-GO) until fixed and retested.
 
 ## 6. Check Dashboard And Navigation
 
@@ -223,7 +223,7 @@ Use only the disposable staging database/accounts.
 - [ ] Restore the release's intended movie/series flags and verify enabled routes work again.
 - [ ] With series enabled, inspect the sidebar and a series detail page. Expected: the Series item has no Seasons child, `/app/seasons` is not linked anywhere in the app, and season and episode counts appear only as read-only TMDb badges (no season or episode can be opened, saved, or tracked).
 
-## 8b. Check Music
+## 9. Check Music
 
 - [ ] Open `/app/musics` with no music, then with saved music. Expected: the "No music found" empty state with a Search action that opens `/app/musics/search`; then the saved records, with the "My list" badge, the sidebar Music badge, the sidebar Media total, and the dashboard Musics card all matching the number of saved music.
 - [ ] Repeat the series list checks on the music list: local search (title, overview, missing title), clearing the search, and first/middle/last pages. Expected: correct results without missing or duplicated rows; only `music.getAll` is called.
@@ -252,7 +252,7 @@ Use only the disposable staging database/accounts.
 - [ ] Set `NUXT_PUBLIC_ENABLE_MUSICS=false`; open `/app/musics`, `/app/musics/search`, `/app/musics/external/<id>`, and call every `music.*` and `spotifyMusic.*` procedure. Expected: the sidebar Music item is hidden, the dashboard card is disabled, URLs show the not-found page, procedures return `FORBIDDEN` without any Spotify request, and the splash screen makes no `music.count` call.
 - [ ] Check the music list, search, and detail pages on mobile width and with keyboard only. Expected: no horizontal overflow; the track table scrolls within its card; all controls are reachable with Tab and Enter.
 
-## 9. Check Collections
+## 10. Check Collections
 
 - [ ] Open the collections page with zero collections. Expected: correct empty state.
 - [ ] Create a collection with a valid name and available optional values such as color. Expected: it appears once and persists after refresh.
@@ -270,7 +270,7 @@ Use only the disposable staging database/accounts.
 - [ ] Cancel a deletion confirmation. Expected: no data changes.
 - [ ] Open the collection detail URL. Expected: recognize this is currently a placeholder, not a supported collection-detail workflow; report a defect if navigation presents it as functional.
 
-## 10. Check Profile, Appearance, Cache, And Account Deletion
+## 11. Check Profile, Appearance, Cache, And Account Deletion
 
 - [ ] Change username to a valid unused name. Expected: new name persists after refresh and can be used to log in.
 - [ ] Try to change username to another user's name and to invalid boundary values. Expected: update is rejected and existing username remains unchanged.
@@ -298,7 +298,7 @@ Use only the disposable staging database/accounts.
 - [ ] Try the deleted account's old session cookie against protected routes/APIs. Expected: access is rejected.
 - [ ] Verify other test accounts and their data still work after deletion.
 
-## 11. Verify Authorization And Data Isolation
+## 12. Verify Authorization And Data Isolation
 
 - [ ] Sign in as `T-USER`; record IDs for that user's media and collections.
 - [ ] Sign in as `T-OTHER`; attempt to read `T-USER` records through UI routes and direct API requests. Expected: no private data or existence details are exposed.
@@ -311,7 +311,7 @@ Use only the disposable staging database/accounts.
 - [ ] Inspect production API errors. Expected: no stack traces, filesystem paths, database details, environment values, passwords, or third-party secrets are returned.
 - [ ] Verify duplicate constraints and delete/cascade behavior. Expected: no orphaned, duplicated, or cross-owned records.
 
-## 12. Check Responsive And Accessible Use
+## 13. Check Responsive And Accessible Use
 
 Repeat core flows on current Chrome/Edge and Firefox; use Safari/WebKit when included in the supported browser matrix. Check desktop, tablet, and narrow mobile viewports.
 
@@ -325,7 +325,7 @@ Repeat core flows on current Chrome/Edge and Firefox; use Safari/WebKit when inc
 - [ ] Use a screen reader spot check on login, a form with validation errors, a detail page, and a confirmation dialog.
 - [ ] Simulate slow network and image failures. Expected: loading/fallback states appear; app remains navigable; repeated submissions do not create duplicates.
 
-## 13. Check Service Failure, Scale, And Recovery
+## 14. Check Service Failure, Scale, And Recovery
 
 Perform these only in isolated staging and coordinate any service disruption.
 
@@ -337,7 +337,7 @@ Perform these only in isolated staging and coordinate any service disruption.
 - [ ] Inspect the scheduled `session:cleanup` task, configured daily at 03:00. Expected: expired sessions are deleted and active sessions remain intact.
 - [ ] Review logs/monitoring after these checks. Expected: errors are observable and correlated without exposing sensitive data.
 
-## 14. Verify Migration And Recovery
+## 15. Verify Migration And Recovery
 
 - [ ] Confirm a pre-migration backup exists and its restore has been tested on a separate disposable database.
 - [ ] Apply the release migration to a copy of representative prior-release data.
@@ -350,7 +350,7 @@ Perform these only in isolated staging and coordinate any service disruption.
 - [ ] Write down the recovery approach: forward fix, restore, or other reviewed procedure. Do not assume Prisma migrations automatically roll back.
 - [ ] Confirm no one ran `pnpm db:reset` or `pnpm db:push` against production. Use only the approved production migration process.
 
-## 15. Final Release Decision
+## 16. Final Release Decision
 
 - [ ] All build/repository checks pass.
 - [ ] All smoke checks pass.
@@ -368,6 +368,6 @@ After deployment, run only non-destructive production smoke checks: open the app
 
 ## Known Product Limitations To Track
 
-- Books, games, and statistics are not currently complete user features. Music track lists show at most the first 50 tracks of an album.
-- Collection detail is currently a placeholder; verify collection CRUD, favorites, and media assignment rather than treating the detail page as complete.
-- There is currently no dedicated test/spec suite or test script; manual staging validation remains necessary until automated coverage is added.
+- Books and games are not implemented, and there is no statistics page. Music track lists show at most the first 50 tracks of an album.
+- Collection detail is a placeholder; verify collection CRUD, favorites, and media assignment rather than the detail page.
+- There is no automated test suite; manual staging validation is required.

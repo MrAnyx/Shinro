@@ -40,42 +40,33 @@ pnpm db:migrate      # prisma migrate dev (create/apply a development migration)
 - **Request flow:** `app/plugins/trpc.ts` provides the typed client, exposed through `useTrpc()`. It calls `server/api/trpc/[trpc].ts`, which serves `appRouter` from `server/trpc/router.ts`. That router composes feature routers from `server/trpc/routers/` (`tmdb/movie.ts` is mounted as `tmdbMovie`). Client and server share one devalue transformer (`shared/utils/serializer.ts`).
 - **Auth:** `server/trpc/init.ts` defines `publicProcedure`, `protectedProcedure`, and `adminProcedure`. `protectedProcedure` hashes the HttpOnly `session_id` cookie, loads the `Session`, rejects expired sessions (fixed lifetime from `NUXT_SESSION_LIFETIME_DAYS`, equal to the cookie `maxAge`, no sliding expiration), and exposes `ctx.user` (`id`, `role`). The scheduled Nitro task `session:cleanup` runs daily at 03:00 (`nuxt.config.ts`).
 - **First admin:** `register` always creates `USER` accounts. At boot, if no ADMIN exists, `server/plugins/adminSetup.ts` logs a one-time setup token whose SHA-256 hash is stored in Redis with `ADMIN_SETUP_TOKEN_TTL` (`server/utils/adminSetup.ts`). A signed-in user redeems it through `user.claimAdmin` (Settings > Profile); the claim takes a Postgres advisory lock so only one account becomes the first ADMIN.
-- **Routers own their data access.** They query Prisma directly through `server/utils/prisma.ts`; keep queries inline and do not add a repository or service layer. Every user-owned read or write must filter by `ctx.user.id`. Each procedure declares a Zod `.input()` and `.output()`.
-- **Caching:** `useCache(key, fn, { ttl, prefix })` in `server/utils/cache.ts` caches results in Redis-backed Nitro storage (`redis:` is mounted by `server/plugins/redisStorage.ts`). TMDb calls go through `server/utils/tmdb.ts`.
-- **Prisma:** the schema and migrations live in `server/prisma/` (configured in `prisma.config.ts`). The generated client in `lib/prisma/` is imported as `#prisma/client`; never edit it. With strict undefined checks enabled, use `Prisma.skip` instead of `undefined` for omitted optional update fields.
-- Seasons and episodes have been removed from the product and schema. Do not reintroduce them or extend series unless requested.
+- **Data access:** routers query Prisma inline through `server/utils/prisma.ts` (no repository or service layer). Every user-owned read or write filters by `ctx.user.id`, and each procedure declares a Zod `.input()` and `.output()`.
+- **Caching:** `useCache()` in `server/utils/cache.ts` (Redis-backed Nitro storage). TMDb calls go through `server/utils/tmdb.ts`.
+- **Prisma:** schema and migrations live in `server/prisma/`. The generated client in `lib/prisma/` is imported as `#prisma/client`; never edit it.
+- Seasons and episodes were removed from the product and schema. Do not reintroduce them or extend series unless requested.
+- `review.md` is the backlog of known issues. Read it before copying existing code and do not replicate flagged patterns.
+- Code identifiers use `serie`/`Serie`; user-facing copy uses "series" for singular and plural.
 
-## Validation and Type Layering
+## Configuration
 
-Zod schemas are split into three layers:
-
-1. `shared/utils/<entity>.models.ts` and `<entity>.validations.ts` define the base schemas (`*SchemaBase`, `*Schema`). Inferred types live in the parallel files under `shared/types/*.d.ts`.
-2. `server/utils/<entity>.validations.ts` exports `Server<Entity>Validation` objects. These add server-only rules such as transforms, Prisma enums, and pagination.
-3. `app/utils/<entity>.validations.ts` exports `Client<Entity>Validation` objects for forms.
-
-Client validation never replaces server validation. Client stores type their procedure inputs and outputs with `TRPCProcedureInput` and `TRPCProcedureOutput` from `app/utils/trpc.ts`.
-
-## Environment and Feature Flags
-
-- All configuration is declared as Zod schemas in `runtimeConfig` (`nuxt.config.ts`), using Nuxt's built-in schema validation: Nuxt coerces `NUXT_*` env vars to the schema type and refuses to start on missing or mistyped values. Only types, required keys, and enums are checked (no refinements or transforms); cross-field rules such as feature credentials live in `server/plugins/featureConfig.ts`. Read values with `useRuntimeConfig()` instead of `process.env` (oxlint enforces this); use `import.meta.dev` for dev-only behavior. When adding a variable, update `runtimeConfig`, `.env.example`, the README table, and the env list in `RELEASE_CHECKLIST.md`.
-- `prisma.config.ts` runs outside Nuxt and reads `NUXT_DATABASE_URL` directly.
-- Public flags (`NUXT_PUBLIC_ALLOW_REGISTRATION` and `NUXT_PUBLIC_ENABLE_{MOVIES,SERIES,MUSICS,BOOKS,GAMES}`) map to `runtimeConfig.public`. Read them with `useRuntimeConfig().public` on both client and server; pages are gated by the matching route middleware (`app/middleware/movies.ts`, `register.ts`, and so on).
-
-## Frontend Conventions
-
-- Pages, middleware, composables, components, and stores under `app/` use Nuxt auto-imports. Components in subfolders get prefixed names, so `components/details/Overview.vue` is used as `<DetailsOverview>`. `server/utils` exports are also auto-imported on the server (`prisma`, `useCache`, and others). Use the `#server/...`, `#prisma/...`, and `#lib/...` aliases for explicit imports.
-- Fetch browser-only tRPC data with `useClientAsyncData()`, which is lazy and client-only and sends unhandled errors to the status toast. Use `getTRPCErrorCode()` to branch on expected codes such as `NOT_FOUND` rather than treating them as generic errors.
-- For UI values changed through a tRPC query or mutation, use a writable computed together with `usePendingValue()`. The getter reads `isPending` / `value` and falls back to the server-derived value when idle; the setter calls `track(value, update)`, so the new value displays immediately while the request is in flight. Do not hand-roll optimistic state.
-- Movie details come from `movie.getInternalDetails` or `movie.getExternalDetails`. Both return the common `MovieDetailsSchema` (`movie`, `details`, `credits`, `saga`, `collections`), and the page `pages/app/(media)/movies/[type]/[movieId]` selects one by the route's `type`.
+All configuration is a Zod schema in `runtimeConfig` (`nuxt.config.ts`), validated by Nuxt at startup. Read values with `useRuntimeConfig()`, never `process.env`. Public feature flags live in `runtimeConfig.public`.
 
 ## Skills
 
-- For tasks matching a repository skill, read its `SKILL.md` and follow its instructions, loading only the references relevant to the task.
-- `nuxt-ui` (`.agents/skills/nuxt-ui/SKILL.md`): use when creating or changing interfaces built with Nuxt UI, including components, forms, theming, and layouts.
+For a matching task, read the skill's `SKILL.md` first and follow it. Skills live in `.agents/skills/`.
 
-## Feature and Improvement Checklist Rule
+| Skill                      | Use when                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `shinro-trpc-router`       | Adding or changing tRPC procedures, Zod validation layers, caching, or TMDb/Spotify calls. |
+| `shinro-prisma-migration`  | Changing the Prisma schema, creating or reviewing migrations, or regenerating the client.  |
+| `shinro-env-config`        | Adding or changing environment variables, runtime config, or public feature flags.         |
+| `shinro-frontend`          | Changing pages, components, composables, stores, or client data fetching under `app/`.     |
+| `shinro-release-checklist` | Updating `RELEASE_CHECKLIST.md` for any feature, fix, or improvement.                      |
+| `nuxt-ui`                  | Building or theming interfaces with Nuxt UI components, forms, and layouts.                |
 
-Every feature or improvement must update `RELEASE_CHECKLIST.md` with explicit, testable release checks in the same change. Cover applicable edge cases, failure states, permissions, feature flags, migrations, and responsive and accessibility behavior. The work is not complete until the checklist update is included and the affected checks have been validated.
+## Release Checklist Rule
+
+Every feature or improvement updates `RELEASE_CHECKLIST.md` with explicit, testable checks in the same change (see `shinro-release-checklist`). The work is not complete until the checklist is updated and the affected checks are validated.
 
 ## Code Style
 
