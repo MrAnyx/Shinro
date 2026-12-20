@@ -128,93 +128,82 @@ watch(
 const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
 	{
 		id: "navigation",
-		label: "Navigation",
-		items: withoutFalse([
-			{ label: "Overview", icon: "i-lucide-home", kbds: ["g", "o"], onSelect: () => navigateTo("/app") },
+		items: [
 			{
-				label: "Collections",
-				icon: "i-lucide-folder",
-				kbds: ["g", "c"],
-				onSelect: () => navigateTo("/app/collections"),
-			},
-			config.enableMovies && {
-				label: "Movies",
-				icon: "i-lucide-clapperboard",
-				kbds: ["g", "m"],
-				onSelect: () => navigateTo("/app/movies"),
-			},
-			config.enableSeries && {
-				label: "Series",
-				icon: "i-lucide-tv-minimal-play",
-				kbds: ["g", "s"],
-				onSelect: () => navigateTo("/app/series"),
-			},
-			config.enableMusics && {
-				label: "Music",
-				icon: "i-lucide-music",
-				kbds: ["g", "u"],
-				onSelect: () => navigateTo("/app/musics"),
-			},
-			{
-				label: "Settings",
-				icon: "i-lucide-settings",
+				label: "Navigation",
+				icon: "i-lucide-compass",
 				children: withoutFalse([
+					{ label: "Overview", icon: "i-lucide-home", kbds: ["g", "o"], onSelect: () => navigateTo("/app") },
 					{
-						label: "Profile",
-						icon: "i-lucide-user",
+						label: "Collections",
+						icon: "i-lucide-folder",
+						kbds: ["g", "c"],
+						onSelect: () => navigateTo("/app/collections"),
+					},
+					config.enableMovies && {
+						label: "Movies",
+						icon: "i-lucide-clapperboard",
+						kbds: ["g", "m"],
+						onSelect: () => navigateTo("/app/movies"),
+					},
+					config.enableSeries && {
+						label: "Series",
+						icon: "i-lucide-tv-minimal-play",
+						kbds: ["g", "s"],
+						onSelect: () => navigateTo("/app/series"),
+					},
+					config.enableMusics && {
+						label: "Music",
+						icon: "i-lucide-music",
+						kbds: ["g", "u"],
+						onSelect: () => navigateTo("/app/musics"),
+					},
+					{
+						label: "Settings",
+						icon: "i-lucide-settings",
 						kbds: ["g", "p"],
 						onSelect: () => navigateTo("/app/settings/profile"),
 					},
-					{
-						label: "Security",
-						icon: "i-lucide-shield",
-						onSelect: () => navigateTo("/app/settings/security"),
-					},
-					{
-						label: "Appearance",
-						icon: "i-lucide-palette",
-						onSelect: () => navigateTo("/app/settings/appearance"),
-					},
-					userStore.isAdmin && {
-						label: "Administration",
-						icon: "i-lucide-shield-check",
-						onSelect: () => navigateTo("/app/settings/administration"),
-					},
 				]),
 			},
-		]),
+		],
 	},
 ]);
 
 const createGroup = computed<CommandPaletteGroup<CommandPaletteItem>>(() => ({
 	id: "create",
-	label: "Create",
-	items: withoutFalse([
+	items: [
 		{
-			label: "New collection",
-			icon: "i-lucide-folder-plus",
-			kbds: ["n", "c"],
-			onSelect: () => collectionFormModal.open(),
+			label: "Create",
+			icon: "i-lucide-plus",
+			children: withoutFalse([
+				{
+					label: "New collection",
+					icon: "i-lucide-folder-plus",
+					kbds: ["n", "c"],
+					onSelect: () => collectionFormModal.open(),
+				},
+				config.enableMovies && {
+					label: "New movie",
+					icon: "i-lucide-clapperboard",
+					kbds: ["n", "m"],
+					onSelect: () => movieFormModal.open(),
+				},
+				config.enableSeries && {
+					label: "New series",
+					icon: "i-lucide-tv-minimal-play",
+					kbds: ["n", "s"],
+					onSelect: () => serieFormModal.open(),
+				},
+				config.enableMusics && {
+					label: "New music",
+					icon: "i-lucide-music",
+					kbds: ["n", "u"],
+					onSelect: () => musicFormModal.open(),
+				},
+			]),
 		},
-		config.enableMovies && {
-			label: "New movie",
-			icon: "i-lucide-clapperboard",
-			kbds: ["n", "m"],
-			onSelect: () => movieFormModal.open(),
-		},
-		config.enableSeries && {
-			label: "New series",
-			icon: "i-lucide-tv-minimal-play",
-			kbds: ["n", "s"],
-			onSelect: () => serieFormModal.open(),
-		},
-		config.enableMusics && {
-			label: "New music",
-			icon: "i-lucide-music",
-			kbds: ["n", "u"],
-			onSelect: () => musicFormModal.open(),
-		},
-	]),
+	],
 }));
 
 const flattenItems = (items: CommandPaletteItem[]): CommandPaletteItem[] =>
