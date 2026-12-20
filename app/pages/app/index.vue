@@ -78,6 +78,7 @@
 						:columns="recentMediasColumns"
 						:data="recentMedias"
 						:loading="loadingRecent"
+						:ui="{ tbody: '[&>tr]:h-[123px]' }"
 						@select="(_e, row) => onMediaSelect(row.original)"
 					>
 						<template #empty>
@@ -89,13 +90,13 @@
 							></UEmpty>
 						</template>
 						<template #image-cell="{ row }">
-							<ImageFallback
+							<MusicImage
+								v-if="row.original.type === MediaType.MUSIC"
 								:width="60"
-								:height="90"
 								class="rounded-sm"
-								:provider="getImageProvider(row.original.imageType)"
 								:src="row.original.imagePath"
 							/>
+							<PosterImage v-else :width="60" class="rounded-sm" :src="row.original.imagePath" />
 						</template>
 						<template #date-cell="{ row }">
 							<NuxtTime
@@ -128,7 +129,11 @@
 						<h2 class="text-xl">{{ collection.name }}</h2>
 					</div>
 					<UCard :ui="{ body: 'p-0!' }">
-						<UTable :columns="favoriteCollectionColumns" :data="collection.medias">
+						<UTable
+							:columns="favoriteCollectionColumns"
+							:data="collection.medias"
+							:ui="{ tbody: '[&>tr]:h-[123px]' }"
+						>
 							<template #empty>
 								<UEmpty
 									title="No media found"
@@ -138,11 +143,16 @@
 								></UEmpty>
 							</template>
 							<template #image-cell="{ row }">
-								<ImageFallback
+								<MusicImage
+									v-if="row.original.media.type === MediaType.MUSIC"
 									:width="60"
-									:height="90"
 									class="rounded-sm"
-									:provider="getImageProvider(row.original.media.imageType)"
+									:src="row.original.media.imagePath"
+								/>
+								<PosterImage
+									v-else
+									:width="60"
+									class="rounded-sm"
 									:src="row.original.media.imagePath"
 								/>
 							</template>
