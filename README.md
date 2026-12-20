@@ -25,16 +25,19 @@ Books and games are not implemented yet.
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="public/images/dashboard-dark.png" />
+	<source media="(prefers-color-scheme: light)" srcset="public/images/dashboard-light.png" />
 	<img src="public/images/dashboard-light.png" alt="Dashboard" />
 </picture>
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="public/images/movies-search-dark.png" />
+	<source media="(prefers-color-scheme: light)" srcset="public/images/movies-search-light.png" />
 	<img src="public/images/movies-search-light.png" alt="Movies search" />
 </picture>
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="public/images/movie-details-dark.png" />
+	<source media="(prefers-color-scheme: light)" srcset="public/images/movie-details-light.png" />
 	<img src="public/images/movie-details-light.png" alt="Movie details" />
 </picture>
 
