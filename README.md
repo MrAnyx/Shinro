@@ -4,6 +4,10 @@
 	<img src="public/images/icone.svg" alt="Shinro logo" width="120" />
 </p>
 
+<p align="center">
+	<em>Why a koi carp? Because it watches everything and never says a word. Also, because I like it.</em>
+</p>
+
 Shinro is a self-hosted personal media organizer. Track movies, series, and music, group them into collections, and keep your own status, rating, and notes for each item.
 
 ## Features
