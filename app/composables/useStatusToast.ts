@@ -1,6 +1,6 @@
 import type { ToastProps } from "@nuxt/ui";
 
-type StatusToastOptions = Omit<ToastProps, "color" | "icon" | "type">;
+type StatusToastOptions = Omit<ToastProps, "color" | "icon" | "type"> & { id?: string };
 
 const ICONS = {
 	success: "i-lucide-circle-check",

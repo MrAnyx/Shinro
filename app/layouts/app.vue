@@ -72,6 +72,7 @@
 
 <script setup lang="ts">
 import type { NavigationMenuItem, CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
+import { useOnline } from "@vueuse/core";
 
 import {
 	LazyShortcutsModal,
@@ -100,6 +101,29 @@ const musicFormModal = overlay.create(LazyMusicFormModal);
 onMounted(async () => {
 	await initializationStore.initialize();
 });
+
+const OFFLINE_TOAST_ID = "offline";
+const isOnline = useOnline();
+const toast = useToast();
+const statusToast = useStatusToast();
+
+watch(
+	isOnline,
+	(online) => {
+		if (online) {
+			toast.remove(OFFLINE_TOAST_ID);
+			return;
+		}
+		statusToast.warning({
+			id: OFFLINE_TOAST_ID,
+			title: "You are offline",
+			description: "Check your internet connection. Some features may not work until you are back online.",
+			duration: 0,
+			close: false,
+		});
+	},
+	{ immediate: true },
+);
 
 const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
 	{
