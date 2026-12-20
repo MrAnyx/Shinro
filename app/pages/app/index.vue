@@ -109,11 +109,7 @@
 							/>
 						</template>
 						<template #status-cell="{ row }">
-							<StatusBadge
-								v-if="row.original.status"
-								:type="row.original.type"
-								:status="row.original.status"
-							/>
+							<StatusBadge :type="row.original.type" :status="row.original.status" />
 						</template>
 						<template #type-cell="{ row }">
 							<UBadge variant="subtle" color="neutral">{{ capitalize(row.original.type) }}</UBadge>
@@ -164,11 +160,7 @@
 								<UBadge variant="subtle" color="neutral" :label="capitalize(row.original.media.type)" />
 							</template>
 							<template #status-cell="{ row }">
-								<StatusBadge
-									v-if="row.original.media.status"
-									:type="row.original.media.type"
-									:status="row.original.media.status"
-								/>
+								<StatusBadge :type="row.original.media.type" :status="row.original.media.status" />
 							</template>
 							<template #rating-cell="{ row }">
 								<VoteBadge :score="row.original.media.rating ?? undefined" />

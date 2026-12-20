@@ -35,11 +35,7 @@
 				/>
 			</template>
 			<template #status-cell="{ row }">
-				<StatusBadge
-					v-if="row.original.media.status"
-					:type="row.original.media.type"
-					:status="row.original.media.status"
-				/>
+				<StatusBadge :type="row.original.media.type" :status="row.original.media.status" />
 			</template>
 			<template #createdAt-cell="{ row }">
 				<NuxtTime
