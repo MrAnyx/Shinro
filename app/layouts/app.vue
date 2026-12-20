@@ -162,43 +162,62 @@ const navigationGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() 
 	},
 ]);
 
+const createGroup = computed<CommandPaletteGroup<CommandPaletteItem>>(() => ({
+	id: "create",
+	label: "Create",
+	items: withoutFalse([
+		{
+			label: "New collection",
+			icon: "i-lucide-folder-plus",
+			kbds: ["n", "c"],
+			onSelect: () => collectionFormModal.open(),
+		},
+		config.enableMovies && {
+			label: "New movie",
+			icon: "i-lucide-clapperboard",
+			kbds: ["n", "m"],
+			onSelect: () => movieFormModal.open(),
+		},
+		config.enableSeries && {
+			label: "New series",
+			icon: "i-lucide-tv-minimal-play",
+			kbds: ["n", "s"],
+			onSelect: () => serieFormModal.open(),
+		},
+		config.enableMusics && {
+			label: "New music",
+			icon: "i-lucide-music",
+			kbds: ["n", "u"],
+			onSelect: () => musicFormModal.open(),
+		},
+	]),
+}));
+
 const flattenItems = (items: CommandPaletteItem[]): CommandPaletteItem[] =>
 	items.flatMap((item) => [item, ...flattenItems(item.children ?? [])]);
 
+const toShortcuts = (groups: CommandPaletteGroup<CommandPaletteItem>[], prefix = "") =>
+	flattenItems(groups.flatMap((group) => group.items ?? []))
+		.filter((item) => item.kbds?.length)
+		.map((item) => ({ label: `${prefix}${item.label}`, kbds: item.kbds as string[] }));
+
 const shortcuts = computed(() => [
 	{ label: "Open command palette", kbds: ["meta", "k"] },
-	...flattenItems(navigationGroups.value.flatMap((group) => group.items ?? []))
-		.filter((item) => item.kbds?.length)
-		.map((item) => ({ label: `Go to ${item.label}`, kbds: item.kbds as string[] })),
+	...toShortcuts(navigationGroups.value, "Go to "),
+	...toShortcuts([createGroup.value]),
 ]);
 
-defineShortcuts(computed(() => extractShortcuts(navigationGroups.value, "-")));
+defineShortcuts(
+	computed(() => ({
+		...extractShortcuts(navigationGroups.value, "-"),
+		...extractShortcuts([createGroup.value], "-"),
+	})),
+);
 
 const commandGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
 	[
 		...navigationGroups.value,
-		{
-			id: "create",
-			label: "Create",
-			items: withoutFalse([
-				{ label: "New collection", icon: "i-lucide-folder-plus", onSelect: () => collectionFormModal.open() },
-				config.enableMovies && {
-					label: "New movie",
-					icon: "i-lucide-clapperboard",
-					onSelect: () => movieFormModal.open(),
-				},
-				config.enableSeries && {
-					label: "New series",
-					icon: "i-lucide-tv-minimal-play",
-					onSelect: () => serieFormModal.open(),
-				},
-				config.enableMusics && {
-					label: "New music",
-					icon: "i-lucide-music",
-					onSelect: () => musicFormModal.open(),
-				},
-			]),
-		},
+		createGroup.value,
 		{
 			id: "account",
 			label: "Account",
