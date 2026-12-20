@@ -118,6 +118,9 @@
 						<template #type-cell="{ row }">
 							<UBadge variant="subtle" color="neutral">{{ capitalize(row.original.type) }}</UBadge>
 						</template>
+						<template #rating-cell="{ row }">
+							<VoteBadge :score="row.original.rating ?? undefined" />
+						</template>
 					</UTable>
 				</UCard>
 			</div>
@@ -165,6 +168,9 @@
 									:type="row.original.media.type"
 									:status="row.original.media.status"
 								/>
+							</template>
+							<template #rating-cell="{ row }">
+								<VoteBadge :score="row.original.media.rating ?? undefined" />
 							</template>
 							<template #createdAt-cell="{ row }">
 								<NuxtTime
@@ -243,6 +249,11 @@ const recentMediasColumns: TableColumn<Media>[] = [
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 	{
+		id: "rating",
+		header: "Rating",
+		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
+	},
+	{
 		id: "date",
 		header: "Created At",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
@@ -292,6 +303,11 @@ const favoriteCollectionColumns: TableColumn<CollectionMediaWithMedia>[] = [
 	{
 		id: "status",
 		header: "Status",
+		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
+	},
+	{
+		id: "rating",
+		header: "Rating",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 	{
