@@ -72,13 +72,15 @@ const navbarItems = ref<NavigationMenuItem[]>([
 		children: [
 			{
 				label: "Features",
-				description: "Fully styled and customizable components for Nuxt.",
+				description: "See what Shinro can do for your library.",
 				icon: "i-lucide-zap",
+				to: "/features",
 			},
 			{
 				label: "Media Types",
-				description: "Learn how to install and configure Nuxt UI in your application.",
+				description: "Movies, series, music, and more.",
 				icon: "i-lucide-component",
+				to: "/media-types",
 			},
 		],
 	},
@@ -87,14 +89,10 @@ const navbarItems = ref<NavigationMenuItem[]>([
 		icon: "i-lucide-message-circle-question-mark",
 		children: [
 			{
-				label: "Documentation",
-				icon: "i-lucide-book-marked",
-				description: "Use NuxtLink with superpowers.",
-			},
-			{
 				label: "About",
 				icon: "i-lucide-info",
-				description: "Display a modal within your application.",
+				description: "Learn what Shinro is and who it is for.",
+				to: "/about",
 			},
 			{
 				label: "Privacy Policy",
@@ -117,6 +115,9 @@ const footerColumns: FooterColumn[] = [
 		label: "Explore",
 		children: [
 			{ label: "Home", to: "/" },
+			{ label: "Features", to: "/features" },
+			{ label: "Media types", to: "/media-types" },
+			{ label: "About", to: "/about" },
 			{ label: "Open Shinro", to: "/app" },
 			{ label: "Privacy policy", to: "/privacy-policy" },
 		],
@@ -124,7 +125,6 @@ const footerColumns: FooterColumn[] = [
 	{
 		label: "Project",
 		children: [
-			{ label: "Documentation", to: "https://github.com/MrAnyx/Shinro#readme", target: "_blank" },
 			{
 				label: "Roadmap",
 				to: "https://sites.plane.so/issues/cc8e5191c1414100b523437ec8cf82b4",

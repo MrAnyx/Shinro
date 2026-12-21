@@ -85,6 +85,7 @@ const heroButtons = ref<ButtonProps[]>([
 	},
 	{
 		label: "Learn more",
+		to: "/features",
 		color: "neutral",
 		variant: "subtle",
 	},
