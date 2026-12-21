@@ -1,10 +1,16 @@
 <template>
-	<div class="flex justify-between">
-		<SearchInput v-model="search" />
+	<div class="flex justify-between gap-2">
+		<SearchInput v-model="search" class="min-w-0 flex-1 sm:flex-none" />
 
 		<div class="flex gap-2">
 			<RefreshButton @click="refresh()" />
-			<UButton label="New movie" leading-icon="i-lucide-plus" @click="openMovieFormModal()" />
+			<UButton
+				label="New movie"
+				aria-label="New movie"
+				leading-icon="i-lucide-plus"
+				:ui="{ label: 'hidden sm:inline' }"
+				@click="openMovieFormModal()"
+			/>
 		</div>
 	</div>
 	<UCard :ui="{ body: 'p-0! h-full' }" class="h-full">
@@ -29,7 +35,7 @@
 				<ImageFallback
 					:width="60"
 					:height="90"
-					class="rounded-sm"
+					class="rounded-sm max-sm:w-10! max-sm:h-15!"
 					provider="tmdb"
 					:src="row.original.media.imagePath"
 				/>
@@ -78,13 +84,13 @@ const movieFormModal = overlay.create(LazyMovieFormModal);
 const columns: TableColumn<Movie>[] = [
 	{
 		id: "image",
-		meta: { class: { td: "w-[60px]" } },
+		meta: { class: { td: "w-10 sm:w-[60px]" } },
 	},
 	{
 		id: "title",
 		header: "Title",
 		cell: ({ row }) => row.original.media.name,
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		accessorKey: "overview",

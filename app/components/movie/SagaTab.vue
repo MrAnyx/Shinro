@@ -8,7 +8,7 @@
 				<ImageFallback
 					:width="60"
 					:height="90"
-					class="rounded-sm"
+					class="rounded-sm max-sm:w-10! max-sm:h-15!"
 					provider="tmdb"
 					:src="row.original.poster_path"
 				/>
@@ -58,14 +58,18 @@ const emit = defineEmits<{
 
 const columns: TableColumn<TmdbMovieSagaMovie>[] = [
 	{
+		id: "actions",
+		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
+	},
+	{
 		id: "image",
-		meta: { class: { td: "w-[60px]" } },
+		meta: { class: { td: "w-10 sm:w-[60px]" } },
 	},
 	{
 		id: "title",
 		header: "Title",
 		cell: ({ row }) => row.original.internal_movie?.media.name ?? row.original.title,
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		id: "synopsis",
@@ -86,10 +90,6 @@ const columns: TableColumn<TmdbMovieSagaMovie>[] = [
 	{
 		id: "vote",
 		header: "Vote",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "actions",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 ];

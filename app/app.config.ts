@@ -9,5 +9,13 @@ export default defineAppConfig({
 				footer: "justify-end",
 			},
 		},
+		pagination: {
+			slots: {
+				list: "flex-wrap justify-center",
+			},
+			defaultVariants: {
+				size: "sm",
+			},
+		},
 	},
 });

@@ -1,6 +1,6 @@
 <template>
-	<div class="flex">
-		<div class="w-1/2 shrink-0">
+	<div class="flex flex-col gap-3 md:flex-row md:gap-0">
+		<div class="md:w-1/2 shrink-0">
 			<h2 class="font-medium">{{ props.title }}</h2>
 			<span class="text-sm text-muted" v-if="props.description">
 				{{ props.description }}

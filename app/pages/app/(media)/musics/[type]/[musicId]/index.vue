@@ -8,66 +8,76 @@
 		class="flex-1"
 		:actions="notFoundActions"
 	/>
-	<div v-else class="flex gap-8 w-full">
+	<div v-else class="flex flex-col lg:flex-row gap-6 lg:gap-8 w-full">
 		<!-- Side bar with image and actions -->
-		<aside>
-			<UCard :ui="{ body: 'flex flex-col gap-y-4' }" variant="subtle" class="w-80">
+		<aside class="w-full lg:w-80 shrink-0" :style="posterStyle">
+			<UCard :ui="{ body: 'flex flex-col sm:flex-row lg:flex-col gap-4' }" variant="subtle">
 				<!-- Image -->
-				<ImageFallback
-					provider="spotify"
-					:src="musicDetails?.details?.image_path ?? undefined"
-					:height="286"
-					class="rounded-md"
-					:loading="isFetchingDetails"
-				/>
+				<div
+					class="w-full max-w-72 h-[286px] mx-auto shrink-0 sm:mx-0 sm:h-(--poster-h) sm:w-(--poster-h) lg:h-[286px] lg:w-full"
+				>
+					<ImageFallback
+						provider="spotify"
+						:src="musicDetails?.details?.image_path ?? undefined"
+						class="rounded-md"
+						:loading="isFetchingDetails"
+					/>
+				</div>
 
 				<!-- Actions -->
-				<template v-if="isFetchingDetails">
-					<USkeleton class="w-full h-[32px] rounded-sm" />
-					<USkeleton class="w-full h-[32px] rounded-sm" />
-				</template>
-				<template v-else>
-					<UButton
-						label="Add to My List"
-						block
-						leading-icon="i-lucide-plus"
-						variant="subtle"
-						color="success"
-						v-if="!isInMyList && isExternal"
-						:loading="isAddingToMyList"
-						@click="addToMyList"
-					/>
-
-					<template v-else-if="isInMyList">
-						<UButton
-							label="Remove from My List"
-							block
-							leading-icon="i-lucide-trash"
-							variant="subtle"
-							color="error"
-							:loading="isRemovingFromMyList"
-							@click="removeFromMyList"
-						/>
-
-						<UButton
-							label="Edit the music"
-							block
-							leading-icon="i-lucide-square-pen"
-							variant="subtle"
-							color="info"
-							:loading="isEditingMusic"
-							@click="editMusic"
-						/>
-
-						<StatusSelectMenu variant="subtle" type="MUSIC" v-model="status" :loading="isUpdatingStatus" />
-						<CollectionSelectMenu
-							variant="subtle"
-							v-model="selectedCollectionIds"
-							:loading="isUpdatingCollections"
-						/>
-						<DetailsRatingPopover variant="subtle" color="neutral" v-model="rating" />
+				<div ref="actions" class="flex flex-1 min-w-0 flex-col gap-y-4 sm:self-start lg:self-stretch">
+					<template v-if="isFetchingDetails">
+						<USkeleton class="w-full h-[32px] rounded-sm" />
+						<USkeleton class="w-full h-[32px] rounded-sm" />
 					</template>
-				</template>
+					<template v-else>
+						<UButton
+							label="Add to My List"
+							block
+							leading-icon="i-lucide-plus"
+							variant="subtle"
+							color="success"
+							v-if="!isInMyList && isExternal"
+							:loading="isAddingToMyList"
+							@click="addToMyList"
+						/>
+
+						<template v-else-if="isInMyList">
+							<UButton
+								label="Remove from My List"
+								block
+								leading-icon="i-lucide-trash"
+								variant="subtle"
+								color="error"
+								:loading="isRemovingFromMyList"
+								@click="removeFromMyList"
+							/>
+
+							<UButton
+								label="Edit the music"
+								block
+								leading-icon="i-lucide-square-pen"
+								variant="subtle"
+								color="info"
+								:loading="isEditingMusic"
+								@click="editMusic"
+							/>
+
+							<StatusSelectMenu
+								variant="subtle"
+								type="MUSIC"
+								v-model="status"
+								:loading="isUpdatingStatus"
+							/>
+							<CollectionSelectMenu
+								variant="subtle"
+								v-model="selectedCollectionIds"
+								:loading="isUpdatingCollections"
+							/>
+							<DetailsRatingPopover variant="subtle" color="neutral" v-model="rating" />
+						</template>
+					</template>
+				</div>
 			</UCard>
 		</aside>
 
@@ -141,7 +151,7 @@
 </template>
 <script setup lang="ts">
 import type { ButtonProps, TabsItem } from "@nuxt/ui";
-import { useDebounceFn } from "@vueuse/core";
+import { useDebounceFn, useElementSize } from "@vueuse/core";
 
 import { LazyMusicFormModal } from "#components";
 import { MediaStatus } from "#prisma/enums";
@@ -163,6 +173,11 @@ const toast = useStatusToast();
 const overlay = useOverlay();
 const musicFormModal = overlay.create(LazyMusicFormModal);
 const { openConfirmationModal } = useConfirmation();
+
+// Tablet layout: the cover is as tall as the actions column
+const actionsRef = useTemplateRef("actions");
+const { height: actionsHeight } = useElementSize(actionsRef);
+const posterStyle = computed(() => ({ "--poster-h": `${Math.max(actionsHeight.value, 192)}px` }));
 
 // Route-derived state: `type` is "internal" (music in my list) or "external" (Spotify), `musicId` is the matching id
 const sourceType = computed(() => route.params.type as MediaSourceType);

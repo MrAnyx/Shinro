@@ -62,7 +62,7 @@ const columns: TableColumn<SpotifyMusicTrack>[] = [
 		id: "title",
 		header: "Title",
 		cell: ({ row }) => row.original.name,
-		meta: { class: { td: "max-w-[200px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		id: "artists",

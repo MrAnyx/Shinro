@@ -1,10 +1,16 @@
 <template>
-	<div class="flex justify-between">
-		<SearchInput v-model="search" />
+	<div class="flex justify-between gap-2">
+		<SearchInput v-model="search" class="min-w-0 flex-1 sm:flex-none" />
 
 		<div class="flex gap-2">
 			<RefreshButton @click="refresh()" />
-			<UButton label="New collection" leading-icon="i-lucide-plus" @click="openCollectionFormModal()" />
+			<UButton
+				label="New collection"
+				aria-label="New collection"
+				leading-icon="i-lucide-plus"
+				:ui="{ label: 'hidden sm:inline' }"
+				@click="openCollectionFormModal()"
+			/>
 		</div>
 	</div>
 	<UCard :ui="{ body: 'p-0! h-full' }" class="h-full">
@@ -87,7 +93,7 @@ const columns: TableColumn<Collection>[] = [
 	{
 		accessorKey: "name",
 		header: "Name",
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		accessorKey: "description",

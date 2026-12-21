@@ -1,6 +1,6 @@
 <template>
-	<div class="flex justify-between">
-		<SearchInput v-model="search" ref="searchInput" />
+	<div class="flex justify-between gap-2">
+		<SearchInput v-model="search" ref="searchInput" class="min-w-0 flex-1 sm:flex-none" />
 		<RefreshButton @click="refresh()" />
 	</div>
 	<UCard :ui="{ body: 'p-0! h-full' }" class="h-full">
@@ -25,7 +25,7 @@
 				<ImageFallback
 					:width="60"
 					:height="60"
-					class="rounded-sm"
+					class="rounded-sm max-sm:size-10!"
 					provider="spotify"
 					:src="row.original.image_path"
 				/>
@@ -99,14 +99,18 @@ onMounted(() => {
 // Table structure
 const columns: TableColumn<SpotifyMusicSearch>[] = [
 	{
+		id: "actions",
+		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
+	},
+	{
 		id: "image",
-		meta: { class: { td: "w-[60px]" } },
+		meta: { class: { td: "w-10 sm:w-[60px]" } },
 	},
 	{
 		id: "title",
 		header: "Title",
 		cell: ({ row }) => row.original.internal_music?.media.name ?? row.original.name,
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		id: "artists",
@@ -127,10 +131,6 @@ const columns: TableColumn<SpotifyMusicSearch>[] = [
 	{
 		id: "tracks",
 		header: "Tracks",
-		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
-	},
-	{
-		id: "actions",
 		meta: { class: { th: "w-0 whitespace-nowrap", td: "w-0 whitespace-nowrap" } },
 	},
 ];

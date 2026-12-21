@@ -13,7 +13,7 @@
 		<template #body>
 			<UCard class="shrink-0">
 				<div class="flex flex-col gap-y-3">
-					<h2 class="text-2xl">
+					<h2 class="text-xl sm:text-2xl">
 						{{ greeting }} <span class="font-bold text-highlighted">{{ userStore.username }}</span>
 					</h2>
 					<p class="text-muted">
@@ -23,7 +23,7 @@
 				</div>
 			</UCard>
 
-			<div class="grid grid-cols-3 gap-3">
+			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 				<DataCard
 					icon="i-lucide-folder"
 					title="Collections"
@@ -81,7 +81,7 @@
 						:columns="recentMediasColumns"
 						:data="recentMedias"
 						:loading="loadingRecent"
-						:ui="{ tbody: '[&>tr]:h-[123px]' }"
+						:ui="{ tbody: '[&>tr]:h-[93px] sm:[&>tr]:h-[123px]' }"
 						@select="(_e, row) => onMediaSelect(row.original)"
 					>
 						<template #empty>
@@ -96,10 +96,15 @@
 							<MusicImage
 								v-if="row.original.type === MediaType.MUSIC"
 								:width="60"
-								class="rounded-sm"
+								class="rounded-sm max-sm:size-10!"
 								:src="row.original.imagePath"
 							/>
-							<PosterImage v-else :width="60" class="rounded-sm" :src="row.original.imagePath" />
+							<PosterImage
+								v-else
+								:width="60"
+								class="rounded-sm max-sm:w-10! max-sm:h-15!"
+								:src="row.original.imagePath"
+							/>
 						</template>
 						<template #date-cell="{ row }">
 							<NuxtTime
@@ -154,12 +159,12 @@ const { data: recentData, pending: loadingRecent } = useClientAsyncData(() =>
 const recentMediasColumns: TableColumn<Media>[] = [
 	{
 		id: "image",
-		meta: { class: { td: "w-[60px]" } },
+		meta: { class: { td: "w-10 sm:w-[60px]" } },
 	},
 	{
 		header: "Name",
 		accessorKey: "name",
-		meta: { class: { td: "max-w-[120px] truncate font-bold text-default" } },
+		meta: { class: { td: "min-w-[150px] max-w-[250px] truncate font-bold text-default" } },
 	},
 	{
 		id: "type",
