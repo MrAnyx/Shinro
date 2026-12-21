@@ -5,7 +5,7 @@
 			<USkeleton class="w-1/3 h-[24px] rounded-sm" />
 		</template>
 		<template v-else>
-			<h1 class="font-bold text-4xl">
+			<h1 class="font-bold text-2xl sm:text-3xl lg:text-4xl wrap-break-word">
 				{{ props.title ?? "No title available" }}
 			</h1>
 			<h3 class="italic text-muted text-sm" v-if="props.subtitle">{{ props.subtitle }}</h3>
